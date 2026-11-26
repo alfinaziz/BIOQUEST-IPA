@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#071b2c">
+  <title>BIOQUEST — Petualangan Sistem Pencernaan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+    :root{--bg:#071724;--panel:#0c2435;--panel2:#102d40;--line:rgba(177,220,235,.2);--text:#f2fbfc;--muted:#c4dde7;--mint:#72f0c1;--cyan:#69d7ef;--orange:#ffb86b}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 72% 12%,#10354a 0,transparent 38%),var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;font-size:16px;overflow-x:hidden}
+    .ambient{position:fixed;border-radius:50%;filter:blur(100px);opacity:.13;pointer-events:none}
+    .ambient-one{width:350px;height:350px;background:#29d6a0;top:20%;left:-200px}
+    .ambient-two{width:400px;height:400px;background:#277cce;right:-250px;bottom:0}
+    .topbar,main,footer{position:relative;z-index:1}
+    .topbar{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:16px;max-width:1260px;padding:12px 30px;margin:auto;border-bottom:1px solid var(--line)}
+    .brand{display:flex;gap:12px;align-items:center;color:var(--text);text-decoration:none;font:700 19px 'Space Grotesk',sans-serif;letter-spacing:1.2px;flex-shrink:0}
+    .brand>span:last-child{line-height:1.1}.brand>span:last-child>span{color:var(--mint)}.brand small{display:block;font:11px 'DM Mono',monospace;letter-spacing:2px;color:#9fc2cf;margin-top:4px}
+    .brand-mark{width:40px;height:40px;display:grid;place-items:center;border:1px solid #65e5bb;border-radius:11px;color:var(--mint);font-size:23px;background:#153d45}
+    .top-nav{display:flex;align-items:center;gap:6px;padding:5px;background:#0b2333;border:1px solid var(--line);border-radius:999px}
+    .nav-pill{background:transparent;border:0;color:#c3dfe9;font:700 13px 'DM Mono',monospace;letter-spacing:.6px;padding:9px 16px;border-radius:999px;cursor:pointer;transition:.2s}
+    .nav-pill:hover{color:#fff;background:rgba(114,240,193,.1)}.nav-pill.active{background:var(--mint);color:#08251f;font-weight:800}.nav-pill-game:not(.active){color:var(--orange)}
+    .top-meta{display:flex;align-items:center;gap:14px;flex-shrink:0;flex-wrap:wrap}
+    .class-tag,.sound-button{font:700 12px 'DM Mono',monospace;letter-spacing:.9px;color:#d8eff4}
+    .class-tag{padding:9px 13px;border:1px solid var(--line);border-radius:30px}
+    .sound-button{background:none;border:0;color:var(--mint);cursor:pointer;padding:6px 4px}.sound-button span{color:#d3ebf2;margin-left:5px}
+    .dashboard-shell{max-width:1200px;margin:auto;padding:42px 30px 60px}
+    .dashboard-hero-grid{display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:42px}
+    .eyebrow{font:700 12px 'DM Mono',monospace;letter-spacing:1.8px;color:var(--mint);display:flex;align-items:center;gap:9px}
+    .pulse-dot{width:8px;height:8px;background:var(--mint);border-radius:50%;box-shadow:0 0 14px var(--mint)}
+    h1,h2,h3,p{margin-top:0}
+    h1{font:700 clamp(42px,5.4vw,68px)/1.06 'Space Grotesk',sans-serif;letter-spacing:-2.2px;margin:18px 0}
+    h1 em{font-style:normal;color:var(--mint)}
+    .hero-desc{color:#d0e7ef;line-height:1.75;max-width:540px;font-size:17.5px}
+    .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:28px}
+    .primary-button{background:var(--mint);color:#08251f;border:0;border-radius:9px;padding:15px 22px;font:800 13.5px 'DM Mono',monospace;letter-spacing:.9px;cursor:pointer;transition:.2s;box-shadow:0 8px 30px #49e2ad1c}
+    .primary-button:hover{transform:translateY(-2px);background:#9bffda}.primary-button span{font-size:17px;margin-left:10px}
+    .secondary-button{background:#113245;color:#eaf9fa;border:1px solid rgba(114,240,193,.4);border-radius:9px;padding:15px 20px;font:700 13.5px 'DM Mono',monospace;letter-spacing:.8px;cursor:pointer;transition:.2s}
+    .secondary-button:hover{border-color:var(--mint);background:#164158;transform:translateY(-2px)}
+    .text-button{background:none;border:0;color:#d8edf3;font:700 14.5px Manrope,sans-serif;cursor:pointer;padding:10px 8px}.text-button:hover{color:var(--mint)}
+    .hero-stats{display:flex;gap:36px;margin-top:38px;padding-top:20px;border-top:1px solid var(--line)}
+    .hero-stats div{display:flex;flex-direction:column;gap:6px}.hero-stats strong{font:700 28px 'Space Grotesk',sans-serif;color:var(--mint)}.hero-stats span{font:700 11.5px 'DM Mono',monospace;letter-spacing:.9px;color:#b2d1dd}
+    .hero-art{height:400px;position:relative;display:grid;place-items:center}
+    .planet{width:250px;height:250px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#76f5c9 0,#1b7a79 40%,#0e3d52 75%,#082334 100%);box-shadow:inset -20px -20px 55px #041724,0 0 85px rgba(71,226,186,.18);position:relative;opacity:.55;pointer-events:none}
+    .orbit{position:absolute;border:1px solid #73e9c33c;border-radius:50%;width:360px;height:142px;transform:rotate(-28deg);pointer-events:none}.orbit-b{width:405px;height:190px;transform:rotate(48deg);border-color:#70d6ed2c}
+    .hero-character{position:relative;z-index:2;filter:drop-shadow(0 14px 28px rgba(0,0,0,.45));animation:float 3.4s ease-in-out infinite;pointer-events:none}
+    .floating-card{position:absolute;z-index:3;background:#102e40F2;border:1px solid #b8f6e538;box-shadow:0 15px 45px #0004;backdrop-filter:blur(12px);border-radius:12px;padding:13px 16px;display:flex;gap:12px;align-items:center}
+    .card-badge-svg{display:grid;place-items:center;width:38px;height:38px;border-radius:9px;background:#0a2333}
+    .floating-card b,.floating-card small{display:block}.floating-card b{font:700 12.5px 'DM Mono',monospace;letter-spacing:.9px;color:#f2fbfc}.floating-card small{font-size:12px;color:#c5dfe8;margin-top:4px}
+    .card-top{top:30px;left:-6px}.card-bottom{bottom:28px;right:-6px}
+    .spark{position:absolute;color:var(--mint);font-size:26px;pointer-events:none}.spark-one{top:22px;right:18%}.spark-two{bottom:32px;left:12%;font-size:34px}
+    @keyframes float{50%{transform:translateY(-11px)}}
+    .dashboard-hub{margin-top:44px;padding-top:34px;border-top:1px solid var(--line)}
+    .hub-header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}.hub-header h2{font:700 30px 'Space Grotesk',sans-serif;letter-spacing:-.8px;margin:8px 0 0}
+    .hub-progress-pills{display:flex;gap:10px;flex-wrap:wrap}
+    .status-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;background:#0d2738;border:1px solid var(--line);font:700 12px 'DM Mono',monospace;color:#c5e0e9}
+    .status-chip .dot{width:8px;height:8px;border-radius:50%;background:#557888;display:inline-block}.status-chip.done{border-color:rgba(114,240,193,.48);color:var(--mint);background:#10333b}.status-chip.done .dot{background:var(--mint);box-shadow:0 0 10px var(--mint)}
+    .portal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .portal-card{display:flex;flex-direction:column;padding:24px;background:linear-gradient(155deg,#102f43,#0b2131);border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:transform .22s,border-color .22s,box-shadow .22s}
+    .portal-card:hover{transform:translateY(-4px);border-color:rgba(114,240,193,.5);box-shadow:0 18px 40px rgba(0,0,0,.28)}
+    .portal-game{background:linear-gradient(155deg,#113747,#0b2232);border-color:rgba(114,240,193,.34)}
+    .portal-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .portal-step{font:700 12px 'DM Mono',monospace;letter-spacing:1.1px;color:var(--mint)}.portal-video .portal-step{color:var(--cyan)}
+    .portal-icon{width:54px;height:54px;border-radius:12px;background:#0a2232;border:1px solid rgba(177,220,235,.22);display:grid;place-items:center}
+    .portal-card h3{font:700 22px 'Space Grotesk',sans-serif;margin:0 0 10px}.portal-card p{font-size:15px;line-height:1.72;color:#cae2eb;margin:0 0 18px;flex:1}
+    .portal-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px}.portal-tags span{font:700 11.5px 'DM Mono',monospace;padding:6px 10px;border-radius:6px;background:#0c2434;border:1px solid rgba(177,220,235,.2);color:#d7eef4}
+    .portal-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:9px;border:1px solid rgba(114,240,193,.42);background:#13384a;color:#eefbf9;font:800 13px 'DM Mono',monospace;letter-spacing:.7px;cursor:pointer;transition:.2s}
+    .portal-btn:hover{background:#194a5f;border-color:var(--mint)}.portal-btn-cyan{border-color:rgba(105,215,239,.48);background:#12384e}.portal-btn-cyan:hover{border-color:var(--cyan);background:#174966}
+    .portal-btn-primary{background:var(--mint);color:#08251f;border-color:var(--mint)}.portal-btn-primary:hover{background:#9bffda}
+    .zone-roadmap{margin-top:20px;padding:18px 22px;background:#0c2536;border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+    .roadmap-item{display:flex;align-items:center;gap:12px;flex:1}.zone-badge{font:700 11.5px 'DM Mono',monospace;padding:7px 10px;border-radius:7px;background:#143b4d;color:var(--mint);border:1px solid rgba(114,240,193,.35);white-space:nowrap}
+    .roadmap-item strong{display:block;font:700 15.5px 'Space Grotesk',sans-serif;color:#f2fbfc}.roadmap-item small{display:block;font-size:13px;color:#bdd8e3;margin-top:3px}.roadmap-arrow{color:var(--mint);font-weight:700;font-size:18px;opacity:.85}
+    footer{max-width:1260px;margin:20px auto 0;padding:24px 34px;border-top:1px solid var(--line);display:flex;justify-content:space-between;color:#99bcc9;font:600 11.5px 'DM Mono',monospace;letter-spacing:1.1px}
+    .hidden{display:none!important}
+
+    /* MATERI SECTION */
+    .material-section,.video-section{max-width:1180px;margin:0 auto;padding:44px 30px 65px;min-height:calc(100vh - 150px)}
+    .section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
+    .section-heading h2{font:700 38px 'Space Grotesk',sans-serif;letter-spacing:-1px;margin:10px 0}
+    .close-button{background:#102d40;border:1px solid var(--line);color:#daf0f6;border-radius:9px;padding:12px 16px;cursor:pointer;font-weight:700}
+    .section-intro{color:#d0e6ee;font-size:17px;margin:10px 0 22px;line-height:1.75;max-width:840px}
+    .material-toc{display:flex;flex-wrap:wrap;gap:9px;padding:14px 16px;margin-bottom:24px;background:#0c2334;border:1px solid var(--line);border-radius:12px}
+    .toc-chip{background:#123347;border:1px solid rgba(177,220,235,.22);color:#e0f3f8;font:700 13px 'DM Mono',monospace;padding:10px 14px;border-radius:8px;cursor:pointer;transition:.18s}
+    .toc-chip:hover{border-color:var(--mint);color:var(--mint);background:#163f56}
+    .lesson-intro{background:linear-gradient(145deg,#102d40,#0b2232);border:1px solid var(--line);border-radius:14px;padding:28px 30px;margin:22px 0;scroll-margin-top:20px}
+    .lesson-number{font:700 12px 'DM Mono',monospace;letter-spacing:1.4px;color:var(--mint)}
+    .lesson-intro h3{font:700 26px 'Space Grotesk',sans-serif;margin:10px 0 12px}.lesson-intro p{font-size:15.5px;line-height:1.82;color:#d4e9f0;margin:10px 0}
+    .concept-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+    .concept-box{display:flex;align-items:center;gap:16px;padding:20px;background:#123447;border:1px solid rgba(114,240,193,.22);border-radius:12px}
+    .concept-visual-anim{width:96px;height:82px;border-radius:12px;background:#0a2232;border:1px solid rgba(177,220,235,.2);display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+    .mini-tag{display:inline-block;font:700 11px 'DM Mono',monospace;letter-spacing:.9px;color:var(--mint);background:rgba(114,240,193,.12);border:1px solid rgba(114,240,193,.32);padding:4px 9px;border-radius:5px;margin-bottom:7px}
+    .mini-tag-cyan{color:var(--cyan);background:rgba(105,215,239,.12);border-color:rgba(105,215,239,.32)}
+    .concept-box b{display:block;font:700 18px 'Space Grotesk',sans-serif;color:#f2fbfc;margin-bottom:5px}.concept-box p{font-size:14.5px;margin:0;line-height:1.68;color:#cee5ee}
+    .fact-strip{margin-top:18px;padding:15px 18px;background:#153c45;border-left:4px solid var(--mint);border-radius:7px;color:#e7f8f9;font-size:14.5px;line-height:1.72}.fact-strip span{font:700 12px 'DM Mono',monospace;letter-spacing:1px;color:var(--mint);margin-right:10px}
+    .lesson-heading{margin:36px 0 18px;scroll-margin-top:20px}.lesson-heading h3{font:700 28px 'Space Grotesk',sans-serif;margin:8px 0 6px}.lesson-heading p{color:#c9e2eb;font-size:15.5px;margin:0;line-height:1.65}
+    .organ-grid-clean{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .organ-card-v2{display:flex;flex-direction:column;justify-content:space-between;padding:20px 22px;background:linear-gradient(155deg,#0f2d3f,#0b2131);border:1px solid var(--line);border-radius:14px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+    .organ-card-v2:hover,.support-card.clickable-organ:hover{border-color:var(--mint);transform:translateY(-3px);box-shadow:0 14px 32px rgba(0,0,0,.3)}
+    .organ-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+    .organ-step-pill{font:700 12px 'DM Mono',monospace;color:var(--mint);letter-spacing:1px}
+    .organ-mode-pill{font:700 11.5px 'DM Mono',monospace;color:#d2eff7;padding:5px 10px;border-radius:999px;background:#153a4d;border:1px solid rgba(177,220,235,.22)}
+    .organ-body{display:flex;align-items:flex-start;gap:16px;flex:1}
+    .organ-visual{width:76px;height:76px;border-radius:15px;background:radial-gradient(circle at 30% 25%,#1e4f64,#0d2a3a);border:1px solid rgba(114,240,193,.28);display:grid;place-items:center;flex-shrink:0;box-shadow:inset 0 0 16px rgba(0,0,0,.25)}
+    .organ-visual svg{display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+    .organ-text h4{font:700 21px 'Space Grotesk',sans-serif;margin:0 0 7px;color:#f5fcfd}.organ-text p{font-size:15px;line-height:1.72;color:#d2e8f0;margin:0}
+    .organ-foot{margin-top:15px;padding-top:11px;border-top:1px solid rgba(177,220,235,.16);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font:700 11.5px 'DM Mono',monospace;letter-spacing:.6px;color:var(--mint)}
+    .sim-cta-pill{background:rgba(114,240,193,.15);border:1px solid rgba(114,240,193,.45);color:#b7ffe4;padding:5px 10px;border-radius:7px;font:700 11px 'DM Mono',monospace;white-space:nowrap}
+    .supporting-organs{margin-top:22px}.support-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:18px}
+    .support-card{padding:22px;background:#133546;border:1px solid var(--line);border-radius:13px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s;display:flex;flex-direction:column}
+    .support-svg{display:inline-grid;place-items:center;width:80px;height:62px;border-radius:12px;background:#0c2636;border:1px solid rgba(177,220,235,.2);margin-bottom:12px}.support-svg svg{filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+    .support-card b{display:block;font:700 18.5px 'Space Grotesk',sans-serif;margin-top:4px;color:#f3fbfc}.support-card p{font-size:14.5px;line-height:1.7;margin:8px 0 14px;color:#cfe5ed;flex:1}
+    .enzyme-visual-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 20px}
+    .diagram-box{padding:18px 20px;background:#0d2738;border:1px solid rgba(114,240,193,.24);border-radius:12px}.diagram-title{font:700 12px 'DM Mono',monospace;letter-spacing:1.1px;color:var(--mint);margin-bottom:10px}.diagram-box small{display:block;font-size:14px;line-height:1.68;color:#d0e7ef;margin-top:10px}
+    .table-wrap{overflow-x:auto;margin-top:12px}.learning-table{border-collapse:collapse;width:100%;font-size:15px;min-width:540px}
+    .learning-table th{text-align:left;background:#194254;color:var(--mint);font:700 12.5px 'DM Mono',monospace;letter-spacing:.7px}.learning-table th,.learning-table td{padding:14px 15px;border:1px solid #b6d4dc2c}.learning-table td{color:#ddf1f6;line-height:1.65}.learning-table tr:nth-child(even){background:#143344}
+    .enzyme-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}.dot-mint{background:var(--mint)}.dot-rose{background:#ea757b}.dot-orange{background:var(--orange)}.dot-green{background:#53c77c}
+    .journey-showcase{display:grid;grid-template-columns:235px 1fr;gap:22px;align-items:center;margin-top:14px}
+    .body-map-box{padding:16px;background:#0b2333;border:1px solid rgba(114,240,193,.26);border-radius:12px;text-align:center}.body-map-box small{display:block;font-size:12.5px;line-height:1.55;color:#c5e1ea;margin-top:8px}
+    .journey-flow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px;background:#15394a;border-radius:10px;margin:0 0 16px}.journey-flow span{background:#0b2636;border:1px solid #70e8c152;border-radius:8px;padding:9px 12px;color:#e8faf5;font-size:14px;font-weight:700}.journey-flow b{color:var(--mint);font-size:16px}
+    .disorder-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.disorder-card{padding:18px;background:#143748;border-radius:12px;border:1px solid var(--line)}
+    .disorder-head{display:flex;align-items:center;gap:11px;margin-bottom:9px}.disorder-icon{width:38px;height:38px;border-radius:9px;background:#0c2636;display:grid;place-items:center;flex-shrink:0}
+    .disorder-card b{font:700 17.5px 'Space Grotesk',sans-serif;color:#f2fbfc}.disorder-card p{font-size:14.5px;line-height:1.7;margin:0;color:#cfe6ee}
+    .sub-lesson-title{font:700 21px 'Space Grotesk',sans-serif!important;margin-top:28px!important}
+    .healthy-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.healthy-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:#123445;border:1px solid var(--line);border-radius:10px}
+    .healthy-item span{width:26px;height:26px;border-radius:7px;background:rgba(114,240,193,.18);color:var(--mint);display:grid;place-items:center;font-weight:800;font-size:14px;flex-shrink:0}.healthy-item p{margin:0;font-size:14.5px;line-height:1.65;color:#d8edf3}
+    .material-footer{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:28px;padding:20px 22px;border:1px solid #71e9c538;background:#123344;border-radius:12px;color:#ddf2f6;font-size:15px}.material-footer span{max-width:65%;line-height:1.65}
+    .sim-panel{width:min(820px,100%);margin:auto;background:#0d2839;border:1px solid rgba(114,240,193,.48);border-radius:18px;padding:24px 26px;text-align:left;box-shadow:0 24px 90px #0009}
+    .sim-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}.sim-head h3{font:700 26px 'Space Grotesk',sans-serif;margin:6px 0 0;color:#f5fcfd}
+    .sim-canvas-wrap{background:#071926;border:1px solid rgba(105,215,239,.28);border-radius:13px;overflow:hidden;margin-bottom:14px}#organSimCanvas{display:block;width:100%;height:auto;aspect-ratio:680/340}
+    .sim-steps-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.sim-step-btn{flex:1;min-width:130px;padding:10px 12px;border-radius:8px;border:1px solid rgba(177,220,235,.2);background:#123447;color:#c7e2ec;font:700 12.5px 'DM Mono',monospace;cursor:pointer;text-align:left;transition:.15s}.sim-step-btn.active{background:rgba(114,240,193,.18);border-color:var(--mint);color:#fff}
+    .sim-explain-box{padding:16px 18px;background:#113245;border-left:4px solid var(--mint);border-radius:9px;margin-bottom:14px}.sim-explain-box b{display:block;font:700 17px 'Space Grotesk',sans-serif;color:var(--mint);margin-bottom:6px}.sim-explain-box p{margin:0;font-size:15.5px;line-height:1.72;color:#e5f6f9}
+    .sim-func-pill{padding:10px 14px;background:#0a2232;border-radius:8px;border:1px solid var(--line);font:700 12.5px 'DM Mono',monospace;color:#9df5d3;margin-bottom:14px}
+    .sim-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.sim-actions-left,.sim-actions-right{display:flex;gap:8px;flex-wrap:wrap}
+    @keyframes chewTop{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}@keyframes chewBot{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes crushPulse{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(1.08);opacity:1}}@keyframes enzymeCut{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}@keyframes molFloat{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}@keyframes peristalsisMove{0%{transform:translateY(-2px);opacity:0}18%{opacity:1}82%{opacity:1}100%{transform:translateY(32px);opacity:0}}@keyframes arrowBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}@keyframes acidSway{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}@keyframes bubbleRise{0%{transform:translateY(4px);opacity:.3}50%{opacity:1}100%{transform:translateY(-8px);opacity:0}}@keyframes nutrientDash{to{stroke-dashoffset:-28}}@keyframes waterPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}@keyframes salivaDrop{0%{transform:translateY(0);opacity:.4}50%{transform:translateY(5px);opacity:1}100%{transform:translateY(10px);opacity:0}}@keyframes organPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes bileDrop{0%{transform:translate(0,0);opacity:1}100%{transform:translate(-6px,10px);opacity:0}}
+    .anim-jaw-top,.anim-chew-teeth{animation:chewTop 1.6s ease-in-out infinite}.anim-jaw-bot{animation:chewBot 1.6s ease-in-out infinite}.anim-food-crush,.anim-emulsi-dots{transform-origin:center;animation:crushPulse 1.6s ease-in-out infinite}.anim-enzyme-cut{animation:enzymeCut 1.8s ease-in-out infinite}.anim-mol-split{animation:molFloat 2s ease-in-out infinite}.anim-saliva-drop{animation:salivaDrop 2s ease-in infinite}.anim-peristalsis-bolus{animation:peristalsisMove 2.6s ease-in-out infinite}.anim-arrow-down{animation:arrowBob 1.4s ease-in-out infinite}.anim-acid-wave{animation:acidSway 2.2s ease-in-out infinite}.anim-bubble-1{animation:bubbleRise 2s ease-out infinite}.anim-bubble-2{animation:bubbleRise 2.4s ease-out .7s infinite}.anim-nutrient-dash{animation:nutrientDash 1.4s linear infinite}.anim-pancreas-flow{animation:nutrientDash 1.6s linear infinite}.anim-water-absorb{transform-origin:27.5px 32px;animation:waterPulse 1.8s ease-in-out infinite}.anim-organ-pulse{transform-origin:center;animation:organPulse 2.4s ease-in-out infinite}.anim-bile-drop{animation:bileDrop 2s ease-in infinite}
+    .video-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-top:24px}.video-player{min-height:320px;aspect-ratio:16/9;background:#061722;border:1px solid #76e9c23b;border-radius:12px;overflow:hidden}.video-player iframe{width:100%;height:100%;min-height:320px;border:0}
+    .video-placeholder{height:100%;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:25px;background:radial-gradient(circle at 50% 45%,#174b54,#092032 70%)}.video-play-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;padding-left:4px;background:var(--mint);color:#08251f;font-size:24px;box-shadow:0 0 35px #72f0c155}
+    .video-placeholder h3{font:700 24px 'Space Grotesk',sans-serif;margin:18px 0 8px}.video-placeholder p{font-size:15px;color:#cfe5ed;max-width:380px;line-height:1.7}
+    .video-side{padding:24px;background:#102d40;border:1px solid var(--line);border-radius:12px}.video-side h3{font:700 23px 'Space Grotesk',sans-serif;margin:12px 0 8px}.video-side p,.video-side small{font-size:14.5px;line-height:1.7;color:#cee4ec}
+    .video-side label{display:block;font:700 12px 'DM Mono',monospace;letter-spacing:1px;color:var(--mint);margin:18px 0 8px}.video-side input{width:100%;padding:13px;border-radius:8px;border:1px solid #b3d2d738;background:#092333;color:#f2fbfc;font:14px Manrope,sans-serif;outline:none}.video-side input:focus{border-color:var(--mint)}.video-side .primary-button{width:100%;margin:12px 0 14px}
+    .video-check{display:flex;gap:14px;padding:18px 22px;background:#123344;border:1px solid var(--line);border-radius:11px;margin:18px 0}.video-check>span{font-size:24px;color:var(--mint)}.video-check b{font:700 15.5px 'Space Grotesk',sans-serif}.video-check p{font-size:14px;line-height:1.75;color:#d0e7ef;margin:6px 0 0}
+
+    /* DEDICATED FULL-VIEWPORT GAME SCREEN (ADAPTIF HP, TABLET, SMARTBOARD) */
+    .game-section{
+      position:fixed;inset:0;z-index:500;width:100vw;height:100dvh;max-width:none;margin:0;
+      padding:clamp(6px,1.2vh,12px) clamp(8px,1.5vw,20px);
+      background:radial-gradient(ellipse at 50% 0%,#12384c 0%,#05121d 78%);
+      display:flex;flex-direction:column;gap:clamp(6px,1vh,10px);overflow:hidden;
+    }
+    .game-top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;flex-shrink:0}
+    .hud-compact{display:flex;align-items:center;gap:clamp(5px,.8vw,10px);flex:1;min-width:0;flex-wrap:wrap}
+    .hud-pill{background:#0d293a;border:1px solid var(--line);border-radius:9px;padding:6px 10px;display:flex;align-items:center;gap:7px}
+    .hud-pill small{display:block;font:700 9.5px 'DM Mono',monospace;letter-spacing:.7px;color:#b8d6e0;line-height:1}
+    .hud-pill strong{display:block;font:700 clamp(14px,1.8vw,18px) 'Space Grotesk',sans-serif;line-height:1.15;margin-top:2px}
+    .progress-hud{flex:1;min-width:155px;display:block}.progress-label{display:flex;justify-content:space-between;gap:8px}.progress-label strong{font-size:13px;color:var(--mint);margin:0}.progress-track{height:5px;background:#294455;border-radius:9px;margin-top:5px;overflow:hidden}.progress-track span{display:block;width:0;height:100%;background:var(--mint);transition:width .3s}
+    .weapon-hud{border-color:rgba(114,240,193,.35);background:linear-gradient(145deg,#123548,#0b2535)}.weapon-hud strong{color:var(--mint);font-size:clamp(12px,1.4vw,15px)}
+    .game-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .small-action{background:#102d40;border:1px solid var(--line);color:#daf0f6;border-radius:8px;padding:8px 11px;font:700 clamp(11px,1.2vw,12.5px) 'DM Mono',monospace;cursor:pointer;transition:.15s;white-space:nowrap}
+    .small-action:hover{border-color:var(--mint);color:var(--mint)}
+    .exit-button{background:#2c1c26;border-color:rgba(255,143,133,.35);color:#ffd5d1}
+    .game-stage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;width:100%;border-radius:14px;border:1px solid rgba(114,240,193,.3);background:#071724;box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
+    #gameCanvas{width:100%;height:100%;object-fit:contain;display:block;cursor:crosshair}
+
+    /* TOMBOL KONTROL ADAPTIF (HP PORTRAIT / HP LANDSCAPE / SMARTBOARD) */
+    .touch-controls{display:none;flex-shrink:0;width:100%}
+    .touch-controls.sb-active{display:flex!important;justify-content:space-between;align-items:center;gap:12px;padding:clamp(6px,1vh,12px) clamp(8px,1.2vw,16px);background:#0c2536;border:1px solid rgba(114,240,193,.28);border-radius:14px}
+    .touch-move{display:flex;gap:clamp(8px,1.4vw,14px)}
+    .touch-action{display:flex;gap:clamp(6px,1.2vw,12px);flex-wrap:wrap;justify-content:flex-end}
+    .touch-controls.sb-active button{
+      min-width:clamp(58px,8vw,106px);
+      height:clamp(48px,7.2vh,66px);
+      padding:0 clamp(10px,1.5vw,18px);
+      display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      background:#14394b;border:1.5px solid rgba(126,233,196,.48);color:var(--mint);
+      border-radius:12px;font:800 clamp(13px,1.5vw,16px) 'DM Mono',monospace;
+      cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none;
+      box-shadow:0 5px 15px rgba(0,0,0,.28);transition:transform .08s,background .08s;
+    }
+    .touch-controls.sb-active button:active,.touch-controls.sb-active button.is-pressed{transform:scale(.94);background:var(--mint)!important;color:#08251f!important}
+    .touch-controls.sb-active .touch-attack{border-color:rgba(255,184,107,.75)!important;color:var(--orange)!important;background:#33261b!important}
+    .touch-controls.sb-active .touch-skill{border-color:rgba(105,215,239,.75)!important;color:var(--cyan)!important;background:#123b52!important}
+    .touch-controls.sb-active .touch-dash{border-color:rgba(114,240,193,.7)!important;color:var(--mint)!important;background:#103d3e!important}
+    .touch-controls.sb-active .touch-jump{border-color:rgba(148,255,216,.8)!important;background:#164844!important}
+    .keyboard-strip{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;font:600 11.5px 'DM Mono',monospace;color:#a9cad6;flex-shrink:0}
+    .rotate-tip{display:none;font:700 11px 'DM Mono',monospace;color:#ffd98e;background:rgba(255,184,107,.1);border:1px solid rgba(255,184,107,.28);border-radius:8px;padding:5px 10px;text-align:center;flex-shrink:0}
+
+    /* HP PORTRAIT: DOCK JEMPOL 2x2 DI KANAN & ARAH BESAR DI KIRI */
+    @media(max-width:760px) and (orientation:portrait){
+      .rotate-tip{display:block}
+      .keyboard-strip{display:none}
+      .hud-pill{padding:5px 8px}.hud-pill small{font-size:8.5px}
+      .progress-hud{order:5;min-width:100%}
+      .touch-controls.sb-active{padding:10px;gap:10px;align-items:stretch}
+      .touch-move{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+      .touch-move button{width:100%!important;min-width:0!important;height:78px!important;font-size:20px!important}
+      .touch-action{flex:1.25;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      .touch-action button{width:100%!important;min-width:0!important;height:54px!important;padding:0 6px!important;font-size:13px!important}
+      .tc-lbl-move{display:none}
+    }
+    /* HP LANDSCAPE: GAMEPAD MELAYANG TRANSPARAN DI POJOK LAYAR */
+    @media(max-height:540px) and (orientation:landscape){
+      .keyboard-strip,.rotate-tip{display:none}
+      .game-section{padding:4px 8px;gap:4px}
+      .hud-pill{padding:4px 8px}.hud-pill small{font-size:8px}.hud-pill strong{font-size:13px}
+      .small-action{padding:6px 8px;font-size:11px}
+      .touch-controls.sb-active{
+        position:fixed;left:12px;right:12px;bottom:10px;z-index:520;width:auto;
+        background:transparent;border:0;padding:0;pointer-events:none;
+      }
+      .touch-controls.sb-active .touch-move,.touch-controls.sb-active .touch-action{pointer-events:auto;gap:8px}
+      .touch-controls.sb-active button{
+        min-width:56px;height:52px;padding:0 12px;border-radius:14px;
+        background:rgba(13,41,58,0.72)!important;backdrop-filter:blur(4px);font-size:13px;
+      }
+      .tc-lbl{display:none}
+    }
+    @media(max-width:420px){.tc-lbl{display:none}.touch-action button{font-size:19px!important}}
+
+    /* OVERLAYS */
+    .game-overlay{position:fixed;inset:0;display:grid;place-items:center;background:#041522e4;backdrop-filter:blur(7px);padding:20px 16px;z-index:9999;overflow-y:auto}
+    .overlay-panel,.question-panel{width:min(480px,100%);margin:auto;background:#102e40;border:1px solid #8bf0cb5c;border-radius:16px;padding:30px;text-align:center;box-shadow:0 20px 80px #0007}
+    .overlay-icon{font-size:36px;color:var(--mint)}.overlay-panel h3,.question-panel h3{font:700 26px 'Space Grotesk',sans-serif;margin:12px 0 10px}.overlay-panel p{font-size:15px;line-height:1.7;color:#d0e7ef}.overlay-panel .primary-button{margin-top:12px}
+    .question-panel{text-align:left;width:min(680px,100%);padding:28px 30px}.question-kicker{font:700 13px 'DM Mono',monospace;letter-spacing:1.4px;color:var(--mint)}.question-count{font:700 12px 'DM Mono',monospace;color:#b8d7e0;margin-top:12px}.question-panel h3{font-size:24px;line-height:1.42;margin:10px 0 18px;color:#f5fcfd}
+    .answer-list{display:grid;gap:10px}.answer-option{background:#173b4e;border:1px solid #aacbd22e;color:#f2fbfc;text-align:left;padding:15px 18px;border-radius:9px;font:600 16px Manrope,sans-serif;line-height:1.45;cursor:pointer;transition:.15s}.answer-option:hover:not(:disabled){border-color:var(--mint);background:#1b4b56}.answer-option.correct{border-color:#72f0c1;background:#1b594b}.answer-option.wrong{border-color:#ff8f85;background:#583b42}.answer-option:disabled{cursor:default}
+    .answer-feedback{min-height:20px;color:var(--mint);font-size:15px;margin:14px 0;line-height:1.65}.question-panel .primary-button{width:100%}
+    .result-medal{font-size:52px}.result-panel .eyebrow{justify-content:center;margin-top:12px}.result-score{padding:16px;margin:18px 0;background:#0b2534;border-radius:11px}.result-score small{font:700 12px 'DM Mono',monospace;color:#b8d6e0;letter-spacing:1.4px}.result-score strong{display:block;font:700 44px 'Space Grotesk',sans-serif;color:var(--mint)}
+    .result-detail{font-size:14.5px!important;line-height:1.7!important;color:#d8eff4!important}.result-panel .text-button{display:block;margin:15px auto 0}
+
+    @media(max-width:1100px){.topbar{padding:12px 18px;flex-wrap:wrap;height:auto}.top-nav{order:3;width:100%;justify-content:center;overflow-x:auto}}
+    @media(max-width:960px){.dashboard-hero-grid{grid-template-columns:1fr;gap:14px}.portal-grid,.organ-grid-clean,.journey-showcase{grid-template-columns:1fr}.zone-roadmap{flex-direction:column;align-items:flex-start}.roadmap-arrow{display:none}}
+    @media(max-width:760px){.class-tag{display:none}.dashboard-shell{padding:28px 16px 40px}.hero-art{height:300px;transform:scale(.85);margin:-10px 0}.hero-stats{gap:18px;margin-top:28px}.hero-stats span{font-size:10px}.material-section,.video-section{padding:32px 15px 45px}.material-footer{align-items:flex-start;gap:15px;flex-direction:column}.material-footer span{max-width:100%}footer{padding:18px;gap:10px;flex-wrap:wrap;font-size:10.5px}footer span:nth-child(2){display:none}.section-heading h2{font-size:28px}.video-layout{grid-template-columns:1fr}.video-player,.video-player iframe,.video-placeholder{min-height:230px}.support-grid,.disorder-grid,.concept-split,.enzyme-visual-grid,.healthy-grid{grid-template-columns:1fr}.concept-box{flex-direction:column;align-items:flex-start}.organ-body{flex-direction:column}.lesson-intro{padding:20px 17px}.journey-flow{gap:6px}.journey-flow span{font-size:12px;padding:8px 10px}.question-panel{padding:22px 18px}.question-panel h3{font-size:20px}.answer-option{font-size:14.5px;padding:13px 14px}.sim-panel{padding:18px 16px}.sim-head h3{font-size:21px}}
+    @media(max-width:430px){.hero-stats{gap:12px}.hero-stats strong{font-size:22px}.hero-art{transform:scale(.76);margin:-25px 0}.top-meta{gap:6px}.nav-pill{padding:8px 12px;font-size:11.5px}}
+  </style>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome"><span class="brand-mark">B</span><span>BIO<span>QUEST</span><small>SCIENCE ADVENTURE</small></span></a>
+    <nav class="top-nav">
+      <button type="button" class="nav-pill active" data-nav="homeScreen">Dashboard</button>
+      <button type="button" class="nav-pill" data-nav="materialScreen">Materi</button>
+      <button type="button" class="nav-pill" data-nav="videoScreen">Video</button>
+      <button type="button" class="nav-pill nav-pill-game" data-nav="gameScreen">Game</button>
+    </nav>
+    <div class="top-meta">
+      <span class="class-tag">IPA • KELAS VIII</span>
+      <button type="button" class="sound-button" id="bgmToggle">🎵 <span>MUSIK: ON</span></button>
+      <button type="button" class="sound-button" id="soundToggle">♫ <span>SUARA: ON</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero dashboard-shell" id="homeScreen">
+      <div class="dashboard-hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse-dot"></span> BIO-COMMAND CENTER • IPA KELAS VIII</div>
+          <h1>Jelajahi dunia<br><em>di dalam tubuh.</em></h1>
+          <p class="hero-desc">Masuk ke pusat pembelajaran sistem pencernaan manusia. Klik organ untuk lihat simulasi animasinya, tonton video visual, lalu taklukkan 3 zona tubuh + 3 Boss dengan senjata enzim!</p>
+          <div class="hero-actions">
+            <button type="button" class="primary-button" id="startButton">MULAI GAME <span>↗</span></button>
+            <button type="button" class="secondary-button" id="materialButton">Buka Materi</button>
+            <button type="button" class="text-button" id="dashQuickVideo">▶ Tonton Video</button>
+          </div>
+          <div class="hero-stats">
+            <div><strong>03</strong><span>ZONA &amp; BOSS</span></div>
+            <div><strong>12</strong><span>TANTANGAN IPA</span></div>
+            <div><strong id="bestScoreBadge">0</strong><span>ENERGI TERBAIK</span></div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="planet"></div>
+          <div class="hero-character" aria-label="Ilustrasi sistem pencernaan manusia">
+            <svg viewBox="0 0 180 180" width="175" height="175">
+              <defs><radialGradient id="bioGlow" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#72f0c1" stop-opacity="0.32"/><stop offset="100%" stop-color="#0b2b3d" stop-opacity="0.92"/></radialGradient></defs>
+              <circle cx="90" cy="90" r="76" fill="url(#bioGlow)" stroke="#72f0c1" stroke-width="2" stroke-opacity="0.55"/>
+              <circle cx="90" cy="90" r="68" fill="none" stroke="#69d7ef" stroke-width="1" stroke-dasharray="5 5" stroke-opacity="0.45"/>
+              <path d="M62 34c0-10 12-16 28-16s28 6 28 16c0 8-5 14-8 18 14 5 24 18 24 38v48H46V90c0-20 10-33 24-38-3-4-8-10-8-18Z" fill="#123d52" stroke="#69d7ef" stroke-width="1.5" stroke-opacity="0.45"/>
+              <path d="M86 38v27c0 4-2 7-5 9" fill="none" stroke="#f09098" stroke-width="6" stroke-linecap="round"/>
+              <path d="M56 76c2-9 14-12 28-8 3 1 5 4 3 8-3 5-13 8-22 10-6 1-10-3-9-10Z" fill="#b34136" stroke="#e47b6e" stroke-width="1.2"/>
+              <path d="M90 66c9 0 19 6 19 17 0 10-8 16-18 16-8 0-14-4-14-11 0-5 4-9 8-10 3-1 4-5 5-12Z" fill="#ea757b" stroke="#ffb0b6" stroke-width="1.3"/>
+              <path d="M63 136v-25c0-6 4-9 10-9h34c6 0 10 3 10 9v22c0 4-3 6-8 6" fill="none" stroke="#cf6a65" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M74 111h30a4 4 0 0 1 0 8H76a4 4 0 0 0 0 8h28a4 4 0 0 1 0 8H76" fill="none" stroke="#f5a58c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <g transform="translate(120, 42) rotate(28)"><rect x="0" y="0" width="24" height="12" rx="6" fill="#72f0c1" stroke="#e8fff8" stroke-width="1.4"/><rect x="12" y="0" width="12" height="12" rx="6" fill="#69d7ef"/><circle cx="7" cy="6" r="2.2" fill="#07222b"/></g>
+            </svg>
+          </div>
+          <div class="floating-card card-top"><span class="card-badge-svg"><svg viewBox="0 0 36 36" width="28" height="28"><path d="M12 6c4 6-4 10 0 16s-4 8-4 8M24 6c-4 6 4 10 0 16s4 8 4 8" fill="none" stroke="#72f0c1" stroke-width="2.4" stroke-linecap="round"/><path d="M11 11h14M11 19h14M11 26h14" stroke="#69d7ef" stroke-width="2" stroke-linecap="round"/></svg></span><div><b>ENZIM AKTIF</b><small>Amilase • Pepsin • Empedu</small></div></div>
+          <div class="floating-card card-bottom"><span class="card-badge-svg"><svg viewBox="0 0 36 36" width="28" height="28"><polygon points="20,4 9,20 17,20 15,32 27,16 19,16" fill="#ffb86b"/></svg></span><div><b>JALUR PENCERNAAN</b><small>Mulut → Lambung → Usus</small></div></div>
+          <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
+        </div>
+      </div>
+
+      <div class="dashboard-hub">
+        <div class="hub-header"><div><div class="eyebrow">ALUR BELAJAR INTERAKTIF</div><h2>Pilih Mode Belajar &amp; Misi</h2></div><div class="hub-progress-pills"><span class="status-chip" id="statusMaterialChip"><i class="dot"></i> Materi: Siap Dipelajari</span><span class="status-chip" id="statusVideoChip"><i class="dot"></i> Video: Siap Ditonton</span></div></div>
+        <div class="portal-grid">
+          <article class="portal-card portal-material" id="cardPortalMaterial" role="button" tabindex="0">
+            <div class="portal-top"><span class="portal-step">LANGKAH 01 • SIMULASI</span><div class="portal-icon"><svg viewBox="0 0 48 48" width="34" height="34"><rect x="8" y="8" width="14" height="30" rx="3" fill="#174d5c" stroke="#72f0c1" stroke-width="2"/><rect x="24" y="8" width="16" height="30" rx="3" fill="#133d4b" stroke="#69d7ef" stroke-width="2"/><path d="M12 15h6M12 21h6M12 27h4M28 15h8M28 21h8M28 27h6" stroke="#c8f7ec" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+            <h3>Materi &amp; Simulasi Organ</h3>
+            <p>Klik organ pencernaan untuk melihat animasi bergerak dan penjelasan bertahap cara kerja mulut, kerongkongan, lambung, usus, hati, hingga pankreas!</p>
+            <div class="portal-tags"><span>9 Simulasi Klik</span><span>Animasi Hidup</span><span>Suara Penjelas</span></div>
+            <button type="button" class="portal-btn" id="dashMaterialCardBtn">BUKA MODUL MATERI <span>→</span></button>
+          </article>
+          <article class="portal-card portal-video" id="cardPortalVideo" role="button" tabindex="0">
+            <div class="portal-top"><span class="portal-step">LANGKAH 02 • VISUAL</span><div class="portal-icon"><svg viewBox="0 0 48 48" width="34" height="34"><rect x="6" y="10" width="36" height="26" rx="6" fill="#163f54" stroke="#69d7ef" stroke-width="2"/><polygon points="20,17 31,23 20,29" fill="#69d7ef"/></svg></div></div>
+            <h3>Video Pembelajaran</h3>
+            <p>Tonton perjalanan sepotong makanan di dalam tubuh secara visual lewat integrasi video YouTube edukatif agar lebih mudah diingat.</p>
+            <div class="portal-tags"><span>Integrasi YouTube</span><span>3 Poin Refleksi</span></div>
+            <button type="button" class="portal-btn portal-btn-cyan" id="dashVideoCardBtn">TONTON VIDEO <span>▶</span></button>
+          </article>
+          <article class="portal-card portal-game" id="cardPortalGame" role="button" tabindex="0">
+            <div class="portal-top"><span class="portal-step">LANGKAH 03 • AKSI &amp; KUIS</span><div class="portal-icon"><svg viewBox="0 0 48 48" width="34" height="34"><path d="M14 18h20a8 8 0 0 1 7 11l-2 5a4 4 0 0 1-7 1l-3-4h-10l-3 4a4 4 0 0 1-7-1l-2-5a8 8 0 0 1 7-11Z" fill="#174945" stroke="#72f0c1" stroke-width="2"/><path d="M16 22v6M13 25h6" stroke="#72f0c1" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="23.5" r="1.8" fill="#ffb86b"/><circle cx="35" cy="26.5" r="1.8" fill="#69d7ef"/></svg></div></div>
+            <h3>Game Petualangan 3 Zona</h3>
+            <p>Layar game khusus yang pas di HP &amp; Smartboard! Tombol otomatis menyesuaikan ukuran layar, kalahkan 3 Boss &amp; jawab 12 kuis IPA!</p>
+            <div class="portal-tags"><span>Layar Khusus HP</span><span>Smartboard</span><span>3 Boss Zona</span></div>
+            <button type="button" class="portal-btn portal-btn-primary" id="dashGameCardBtn">MAIN SEKARANG <span>↗</span></button>
+          </article>
+        </div>
+        <div class="zone-roadmap">
+          <div class="roadmap-item"><span class="zone-badge">ZONA 01</span><div><strong>Mulut &amp; Kerongkongan</strong><small>Senjata: Enzim Amilase • Boss: Raja Bolus Pati</small></div></div>
+          <div class="roadmap-arrow">→</div>
+          <div class="roadmap-item"><span class="zone-badge">ZONA 02</span><div><strong>Lambung Berasam</strong><small>Skill: HCl &amp; Pepsin • Boss: Super Bakteri Lambung</small></div></div>
+          <div class="roadmap-arrow">→</div>
+          <div class="roadmap-item"><span class="zone-badge">ZONA 03</span><div><strong>Usus Halus &amp; Besar</strong><small>Skill: Empedu &amp; Lipase • Boss: Monster Lemak Jenuh</small></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="material-section hidden" id="materialScreen">
+      <div class="section-heading"><div><div class="eyebrow">MODUL BELAJAR INTERAKTIF • IPA KELAS VIII</div><h2>Sistem Pencernaan Manusia</h2></div><button type="button" class="close-button" id="closeMaterial">✕</button></div>
+      <p class="section-intro">Klik atau sentuh salah satu kartu organ di bawah untuk menjalankan <b>Simulasi Animasi Bergerak</b> beserta penjelasan bertahapnya!</p>
+      <div class="material-toc">
+        <button type="button" class="toc-chip" data-jump="babKonsep">01 Konsep Dasar</button>
+        <button type="button" class="toc-chip" data-jump="babOrgan">02 6 Organ Utama (Klik!)</button>
+        <button type="button" class="toc-chip" data-jump="babBantu">03 Organ Bantu (Klik!)</button>
+        <button type="button" class="toc-chip" data-jump="babEnzim">04 Enzim &amp; Empedu</button>
+        <button type="button" class="toc-chip" data-jump="babAlur">05 Alur Tubuh</button>
+        <button type="button" class="toc-chip" data-jump="babGangguan">06 Gangguan &amp; Sehat</button>
+      </div>
+
+      <article class="lesson-intro" id="babKonsep">
+        <div class="lesson-number">01 / KONSEP DASAR</div><h3>Apa itu sistem pencernaan?</h3>
+        <p>Sistem pencernaan manusia adalah kumpulan organ yang bekerja sama menerima makanan, menghancurkannya menjadi bagian lebih sederhana, menyerap zat gizi, lalu membuang sisa yang tidak diperlukan tubuh. Pencernaan berlangsung melalui dua cara utama:</p>
+        <div class="concept-split">
+          <div class="concept-box"><div class="concept-visual-anim"><svg viewBox="0 0 90 76" width="84" height="70"><g class="anim-jaw-top"><path d="M18 12h54v12c0 3-2 5-5 5H23c-3 0-5-2-5-5V12Z" fill="#f3fbfc" stroke="#9ec4ce" stroke-width="1.5"/><path d="M30 14v14M45 14v14M60 14v14" stroke="#b9d6de" stroke-width="1.5"/></g><g class="anim-food-crush"><rect x="33" y="33" width="10" height="10" rx="3" fill="#ffb86b"/><rect x="47" y="35" width="9" height="9" rx="3" fill="#f59a4b"/><circle cx="44" cy="43" r="3.5" fill="#ffd28a"/></g><g class="anim-jaw-bot"><path d="M22 50h46v11c0 3-3 5-6 5H28c-3 0-6-2-6-5V50Z" fill="#e2f2f5" stroke="#9ec4ce" stroke-width="1.5"/><path d="M33 50v14M45 50v14M57 50v14" stroke="#b9d6de" stroke-width="1.5"/></g></svg></div><div><span class="mini-tag">PROSES FISIK</span><b>Pencernaan Mekanis</b><p>Penghancuran makanan secara fisik menjadi potongan lebih kecil tanpa mengubah susunan kimianya (dikunyah gigi &amp; diaduk otot lambung).</p></div></div>
+          <div class="concept-box"><div class="concept-visual-anim"><svg viewBox="0 0 90 76" width="84" height="70"><circle cx="15" cy="38" r="6" fill="#ffb86b"/><line x1="21" y1="38" x2="27" y2="38" stroke="#ffe4b5" stroke-width="2.5"/><circle cx="33" cy="38" r="6" fill="#ffb86b"/><g class="anim-enzyme-cut"><path d="M45 14c7 0 11 5 11 11 0 5-4 8-8 10l-3 5-3-5c-4-2-8-5-8-10 0-6 4-11 11-11Z" fill="#72f0c1"/><text x="45" y="27" text-anchor="middle" font-size="8" font-weight="bold" fill="#06241d">ENZ</text></g><g class="anim-mol-split"><circle cx="62" cy="30" r="5" fill="#69d7ef"/><circle cx="76" cy="38" r="5" fill="#72f0c1"/><circle cx="64" cy="48" r="5" fill="#69d7ef"/></g></svg></div><div><span class="mini-tag mini-tag-cyan">BANTUAN ENZIM</span><b>Pencernaan Kimiawi</b><p>Penguraian molekul makanan kompleks menjadi molekul sederhana dengan bantuan enzim pencernaan agar mudah diserap darah.</p></div></div>
+        </div>
+        <div class="fact-strip"><span>INGAT!</span> Pencernaan bukan hanya proses mengunyah. Makanan diproses dari mulut sampai anus, kemudian zat gizinya diserap tubuh.</div>
+      </article>
+
+      <div class="lesson-heading" id="babOrgan"><span class="lesson-number">02 / ORGAN PENCERNAAN UTAMA • INTERAKTIF</span><h3>Klik Organ untuk Simulasi Animasi</h3><p>Sentuh atau klik kartu organ mana saja untuk membuka animasi proses kerjanya secara langsung.</p></div>
+      <div class="organ-grid-clean">
+        <article class="organ-card-v2 clickable-organ" data-organ="mulut" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 01</span><span class="organ-mode-pill">Mekanis + Kimiawi</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M10 31c6-11 16-14 22-9 6-5 16-2 22 9-5 12-13 18-22 18S15 43 10 31Z" fill="#e66474"/><path d="M15 31c5-5 29-5 34 0-3 9-9 13-17 13s-14-4-17-13Z" fill="#6d1c2b"/><g class="anim-chew-teeth"><path d="M18 28h28v5c0 1.5-1.2 2.5-3 2.5H21c-1.8 0-3-1-3-2.5V28Z" fill="#f5fbfc"/><path d="M24 28v7M32 28v7M40 28v7" stroke="#c3d8de" stroke-width="1.3"/></g><path d="M20 40c4-5 20-5 24 0-3 4-7 5-12 5s-9-1-12-5Z" fill="#ff8f9d"/><path class="anim-saliva-drop" d="M49 14c0 3-4 6-4 6s-4-3-4-6a4 4 0 0 1 8 0Z" fill="#69d7ef"/></svg></div><div class="organ-text"><h4>Mulut</h4><p>Gigi mengunyah makanan secara mekanis, lidah mengatur posisinya, dan air liur berisi <b>enzim amilase</b> memecah amilum menjadi gula sederhana.</p></div></div><div class="organ-foot"><span>MENGUNYAH &amp; AMILASE</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+        <article class="organ-card-v2 clickable-organ" data-organ="kerongkongan" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 02</span><span class="organ-mode-pill">Gerak Peristaltik</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M23 6c0 10-4 13-4 20s5 9 5 18-3 10-3 14h22c0-4-3-8-3-14s5-11 5-18-4-10-4-20Z" fill="#d96b78" stroke="#f79ca7" stroke-width="1.8"/><path d="M28 8c0 9-3 12-3 18s4 8 4 17-2 9-2 13h10c0-4-2-8-2-13s4-10 4-17-3-9-3-18Z" fill="#8f3241"/><ellipse class="anim-peristalsis-bolus" cx="32" cy="18" rx="5.5" ry="6" fill="#ffb86b"/><path class="anim-arrow-down" d="M13 21v14m0 0-3-3m3 3 3-3M51 21v14m0 0-3-3m3 3 3-3" fill="none" stroke="#72f0c1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="organ-text"><h4>Kerongkongan (Esofagus)</h4><p>Otot dinding kerongkongan berkontraksi dan mengendur bergantian (<b>gerak peristaltik</b>) mendorong makanan menuju lambung.</p></div></div><div class="organ-foot"><span>DORONGAN PERISTALTIK</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+        <article class="organ-card-v2 clickable-organ" data-organ="lambung" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 03</span><span class="organ-mode-pill">HCl &amp; Pepsin</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M26 8v9c-9 1-16 8-16 19 0 12 9 20 22 20 11 0 20-7 20-16 0-6-4-10-9-11-4-1-6-4-7-9V8Z" fill="#ea757b" stroke="#ffa5ab" stroke-width="1.8" stroke-linejoin="round"/><path d="M17 37c0 8 7 13 15 13 8 0 13-4 13-10 0-3-3-6-7-6-4 0-7-2-8-5-7 1-13 3-13 8Z" fill="#b43c48"/><path class="anim-acid-wave" d="M18 41c4 3 10-2 15 1s9-1 11-2" fill="none" stroke="#72f0c1" stroke-width="2.2" stroke-linecap="round"/><circle class="anim-bubble-1" cx="26" cy="40" r="2.2" fill="#72f0c1"/><circle class="anim-bubble-2" cx="35" cy="45" r="2" fill="#ffb86b"/></svg></div><div class="organ-text"><h4>Lambung</h4><p>Mengaduk makanan jadi bubur. <b>Asam klorida (HCl)</b> membunuh kuman, sedangkan <b>enzim pepsin</b> memecah protein.</p></div></div><div class="organ-foot"><span>ASAM HCl &amp; PEPSIN</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+        <article class="organ-card-v2 clickable-organ" data-organ="ususHalus" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 04</span><span class="organ-mode-pill">Penyerapan Gizi</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M16 17h26a6 6 0 0 1 0 12H20a6 6 0 0 0 0 12h24a5 5 0 0 1 0 10H18" fill="none" stroke="#f09383" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><path class="anim-nutrient-dash" d="M16 17h26a6 6 0 0 1 0 12H20a6 6 0 0 0 0 12h24a5 5 0 0 1 0 10H18" fill="none" stroke="#72f0c1" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 9"/></svg></div><div class="organ-text"><h4>Usus Halus</h4><p>Tempat pencernaan kimiawi terbanyak dan penyerapan sari makanan oleh lipatan dan <b>jonjot usus (vili)</b> ke pembuluh darah.</p></div></div><div class="organ-foot"><span>PENYERAPAN ZAT GIZI</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+        <article class="organ-card-v2 clickable-organ" data-organ="ususBesar" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 05</span><span class="organ-mode-pill">Serap Air</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M16 52V22c0-6 4-9 10-9h12c6 0 10 3 10 9v24c0 4-3 6-8 6h-5" fill="none" stroke="#cf6a65" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 32h10M11 41h10M24 8v10M33 8v10M41 8v10M43 29h10M43 39h10" stroke="#963e3a" stroke-width="1.8" stroke-linecap="round"/><path class="anim-water-absorb" d="M32 30c0 3.5-4.5 7-4.5 7S23 33.5 23 30a4.5 4.5 0 0 1 9 0Z" fill="#69d7ef"/></svg></div><div class="organ-text"><h4>Usus Besar</h4><p>Menyerap kembali air dan mineral dari sisa makanan, dibantu bakteri baik penghasil vitamin, lalu membentuk feses.</p></div></div><div class="organ-foot"><span>SERAP AIR &amp; FESES</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+        <article class="organ-card-v2 clickable-organ" data-organ="rektum" role="button" tabindex="0"><div class="organ-card-top"><span class="organ-step-pill">ORGAN 06</span><span class="organ-mode-pill">Defekasi</span></div><div class="organ-body"><div class="organ-visual"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M22 10h20v16c0 8-3 13-3 22H25c0-9-3-14-3-22V10Z" fill="#c76361" stroke="#ee9a97" stroke-width="1.8"/><path d="M27 14h10v13c0 5-2 10-2 17h-6c0-7-2-12-2-17V14Z" fill="#843033"/><ellipse cx="32" cy="51" rx="11" ry="4.5" fill="#e68482" stroke="#f7b7b5" stroke-width="1.5"/><ellipse cx="32" cy="51" rx="4.5" ry="2" fill="#541c20"/><path class="anim-arrow-down" d="M32 23v15m0 0-3.5-3.5M32 38l3.5-3.5" fill="none" stroke="#72f0c1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="organ-text"><h4>Rektum dan Anus</h4><p>Feses disimpan sementara di rektum sebelum dikeluarkan tubuh melalui otot sfingter anus (proses <b>defekasi</b>).</p></div></div><div class="organ-foot"><span>PENYIMPANAN &amp; DEFEKASI</span><span class="sim-cta-pill">▶ KLIK SIMULASI</span></div></article>
+      </div>
+
+      <article class="lesson-intro supporting-organs" id="babBantu">
+        <div class="lesson-number">03 / ORGAN BANTU PENCERNAAN • KLIK UNTUK SIMULASI</div><h3>Organ yang membantu proses pencernaan</h3>
+        <p>Tidak dilewati makanan secara langsung, tetapi menghasilkan dan menyalurkan zat penting ke usus halus. Klik untuk melihat simulasi kerjanya!</p>
+        <div class="support-grid">
+          <div class="support-card clickable-organ" data-organ="hati" role="button" tabindex="0"><span class="support-svg anim-organ-pulse"><svg viewBox="0 0 72 56" width="60" height="48"><path d="M10 38C6 22 18 10 37 11c13 0 27 5 27 12 0 7-11 9-20 11-9 2-18 14-27 12-4-1-6-4-7-8Z" fill="#a83c32" stroke="#d96b5e" stroke-width="1.8"/><path d="M38 11c-1 9-3 15-4 22" fill="none" stroke="#eb998e" stroke-width="2" stroke-linecap="round"/></svg></span><span class="mini-tag">PENGHASIL EMPEDU</span><b>Hati</b><p>Menghasilkan cairan empedu untuk membantu memecah gumpalan lemak menjadi tetesan kecil.</p><span class="sim-cta-pill">▶ KLIK SIMULASI HATI</span></div>
+          <div class="support-card clickable-organ" data-organ="empedu" role="button" tabindex="0"><span class="support-svg"><svg viewBox="0 0 72 56" width="60" height="48"><path d="M44 10c-5 5-8 10-10 15" fill="none" stroke="#53c77c" stroke-width="3.5" stroke-linecap="round"/><path class="anim-organ-pulse" d="M35 20c5 1 11 8 10 17-1 8-8 13-16 12-7-1-12-7-10-14 2-7 10-16 16-15Z" fill="#329c5a" stroke="#72f0a1" stroke-width="1.8"/><circle class="anim-bile-drop" cx="46" cy="14" r="3" fill="#72f0a1"/></svg></span><span class="mini-tag">PENYIMPAN EMPEDU</span><b>Kantung empedu</b><p>Menyimpan sementara dan menyalurkan cairan empedu ke usus halus saat lemak masuk.</p><span class="sim-cta-pill">▶ KLIK SIMULASI EMPEDU</span></div>
+          <div class="support-card clickable-organ" data-organ="pankreas" role="button" tabindex="0"><span class="support-svg"><svg viewBox="0 0 72 56" width="60" height="48"><path d="M12 36c-3-6 2-15 10-15 5 0 9 3 14 2 10-2 20-7 27-5 4 1 5 6 1 9-8 5-17 10-27 12-8 2-11 7-17 7-5 0-7-5-8-10Z" fill="#e59c3e" stroke="#ffd07b" stroke-width="1.8"/><path class="anim-pancreas-flow" d="M18 35c11-2 23-7 39-12" fill="none" stroke="#fff3c9" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 5"/></svg></span><span class="mini-tag">GETAH ENZIM</span><b>Pankreas</b><p>Menghasilkan getah pankreas berisi enzim untuk mencerna karbohidrat, protein, dan lemak.</p><span class="sim-cta-pill">▶ KLIK SIMULASI PANKREAS</span></div>
+        </div>
+      </article>
+
+      <article class="lesson-intro" id="babEnzim">
+        <div class="lesson-number">04 / ZAT DAN ENZIM PENCERNAAN</div><h3>Mengapa makanan bisa diuraikan?</h3>
+        <p>Enzim mempercepat reaksi kimia penguraian molekul besar menjadi molekul sederhana. Perhatikan perbedaan cara kerja <b>Enzim</b> dan <b>Empedu</b>:</p>
+        <div class="enzyme-visual-grid">
+          <div class="diagram-box"><div class="diagram-title">CARA KERJA ENZIM (KIMIAWI)</div><svg viewBox="0 0 260 72" width="100%" height="72"><rect x="6" y="21" width="70" height="30" rx="15" fill="#ea757b" opacity=".95"/><text x="41" y="40" text-anchor="middle" font-size="10" fill="#fff" font-weight="700">MOLEKUL BESAR</text><path d="M84 36h24m0 0-5-5m5 5-5 5" stroke="#72f0c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="36" r="15" fill="#133d4b" stroke="#72f0c1" stroke-width="2"/><text x="130" y="39" text-anchor="middle" font-size="9" fill="#72f0c1" font-weight="700">ENZIM</text><path d="M153 36h25m0 0-5-5m5 5-5 5" stroke="#72f0c1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-mol-split"><circle cx="202" cy="24" r="9" fill="#69d7ef"/><circle cx="226" cy="36" r="9" fill="#72f0c1"/><circle cx="204" cy="50" r="9" fill="#69d7ef"/></g></svg><small>Amilase, Pepsin, dan Lipase mengubah zat makanan secara kimiawi menjadi zat gizi siap serap.</small></div>
+          <div class="diagram-box"><div class="diagram-title">CARA KERJA EMPEDU (EMULSI FISIK)</div><svg viewBox="0 0 260 72" width="100%" height="72"><circle cx="38" cy="36" r="21" fill="#f2b83f"/><text x="38" y="39" text-anchor="middle" font-size="9" fill="#382200" font-weight="800">LEMAK</text><path d="M68 36h26m0 0-5-5m5 5-5 5" stroke="#53c77c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="102" y="21" width="56" height="30" rx="9" fill="#1b4d37" stroke="#53c77c" stroke-width="2"/><text x="130" y="39" text-anchor="middle" font-size="9" fill="#72f0a1" font-weight="700">EMPEDU</text><path d="M165 36h24m0 0-5-5m5 5-5 5" stroke="#53c77c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><g class="anim-emulsi-dots"><circle cx="205" cy="22" r="5.5" fill="#ffd977"/><circle cx="224" cy="26" r="5" fill="#ffd977"/><circle cx="212" cy="40" r="6" fill="#ffd977"/><circle cx="232" cy="44" r="5" fill="#ffd977"/><circle cx="202" cy="52" r="4.5" fill="#ffd977"/></g></svg><small>Empedu <b>bukan enzim</b>, tetapi memecah gumpalan lemak besar menjadi tetesan kecil agar mudah dicerna Lipase.</small></div>
+        </div>
+        <div class="table-wrap"><table class="learning-table"><thead><tr><th>Enzim / Zat</th><th>Tempat bekerja</th><th>Peran sederhana</th></tr></thead><tbody>
+          <tr><td><span class="enzyme-dot dot-mint"></span> Amilase</td><td>Mulut dan usus halus</td><td>Membantu menguraikan amilum (zat tepung).</td></tr>
+          <tr><td><span class="enzyme-dot dot-rose"></span> Pepsin</td><td>Lambung</td><td>Membantu memecah protein.</td></tr>
+          <tr><td><span class="enzyme-dot dot-orange"></span> Lipase</td><td>Terutama usus halus</td><td>Membantu memecah lemak menjadi komponen lebih sederhana.</td></tr>
+          <tr><td><span class="enzyme-dot dot-green"></span> Empedu</td><td>Usus halus</td><td>Bukan enzim; membantu mengemulsikan lemak menjadi tetesan kecil.</td></tr>
+        </tbody></table></div>
+      </article>
+
+      <article class="lesson-intro" id="babAlur">
+        <div class="lesson-number">05 / ALUR PENCERNAAN</div><h3>Bagaimana perjalanan sepotong makanan?</h3>
+        <div class="journey-showcase">
+          <div class="body-map-box"><svg viewBox="0 0 200 245" width="180" height="220"><path d="M68 24c0-11 14-18 32-18s32 7 32 18c0 9-5 15-10 20 19 6 33 22 33 48v135H45V92c0-26 14-42 33-48-5-5-10-11-10-20Z" fill="#0b2434" stroke="#69d7ef" stroke-width="1.6" stroke-opacity=".45"/><ellipse cx="100" cy="31" rx="9" ry="4.5" fill="#e66474"/><path d="M100 35v45" stroke="#d96b78" stroke-width="7" stroke-linecap="round"/><path d="M64 92c3-10 15-12 28-7 3 2 2 8-4 10-8 3-17 6-22 4-3-1-3-4-2-7Z" fill="#a83c32" opacity=".85"/><path d="M100 79c11 0 21 8 21 20 0 11-8 18-19 18-9 0-15-5-15-12 0-6 5-10 9-11 3-1 4-5 4-15Z" fill="#ea757b"/><path d="M72 192v-48c0-7 5-11 12-11h34c7 0 12 4 12 11v40c0 5-4 8-10 8h-16v28" fill="none" stroke="#cf6a65" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 146h34a4.5 4.5 0 0 1 0 9H86a4.5 4.5 0 0 0 0 9h32a4.5 4.5 0 0 1 0 9H86" fill="none" stroke="#f5a58c" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 31 V82 C108 90 115 104 102 114 L96 146 H116 L88 164 H114 L72 184 V142 H128 V186 H104 V220" fill="none" stroke="#72f0c1" stroke-width="2" stroke-dasharray="4 4" opacity=".65"/><circle r="5" fill="#ffe074" stroke="#ffffff" stroke-width="1.5"><animateMotion dur="7s" repeatCount="indefinite" path="M100 31 V82 C108 90 115 104 102 114 L96 146 H116 L88 164 H114 L72 184 V142 H128 V186 H104 V220"/></circle></svg><small>Titik kuning menunjukkan perjalanan makanan dari masuk hingga keluar.</small></div>
+          <div class="journey-copy"><div class="journey-flow"><span>1. Mulut</span><b>→</b><span>2. Kerongkongan</span><b>→</b><span>3. Lambung</span><b>→</b><span>4. Usus halus</span><b>→</b><span>5. Usus besar</span><b>→</b><span>6. Rektum &amp; anus</span></div><p>Nasi dikunyah di <b>mulut</b> dan bercampur air liur (amilase), lalu melewati <b>kerongkongan</b> lewat gerak peristaltik menuju <b>lambung</b>.</p><p>Selanjutnya makanan dicerna dan sari gizinya diserap di <b>usus halus</b>, airnya diserap kembali di <b>usus besar</b>, dan sisanya dikeluarkan melalui <b>rektum &amp; anus</b>.</p></div>
+        </div>
+      </article>
+
+      <article class="lesson-intro" id="babGangguan">
+        <div class="lesson-number">06 / GANGGUAN DAN PENCEGAHAN</div><h3>Gangguan pada sistem pencernaan</h3>
+        <div class="disorder-grid">
+          <div class="disorder-card"><div class="disorder-head"><span class="disorder-icon anim-organ-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M16 4c0 6-7 10-7 16a7 7 0 0 0 14 0c0-6-7-10-7-16Z" fill="#69d7ef"/><path d="M13 21a3 3 0 0 0 3 3" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span><b>Diare</b></div><p>Buang air besar lebih sering dengan tinja encer. Pencegahan: menjaga kebersihan tangan, makanan, dan air minum.</p></div>
+          <div class="disorder-card"><div class="disorder-head"><span class="disorder-icon"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M8 10h16v5c0 2-2 3-4 4v6H12v-6c-2-1-4-2-4-4v-5Z" fill="#d97b6c"/><line x1="10" y1="16" x2="22" y2="16" stroke="#ffdf8e" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>Konstipasi (sembelit)</b></div><p>Sulit buang air besar akibat kurang serat, kurang minum air putih, atau kurang aktivitas fisik.</p></div>
+          <div class="disorder-card"><div class="disorder-head"><span class="disorder-icon anim-organ-pulse"><svg viewBox="0 0 32 32" width="24" height="24"><path d="M14 5v5c-5 1-8 5-8 10 0 6 5 9 11 9 5 0 9-3 9-8 0-3-2-5-5-6-2-1-3-3-3-5V5Z" fill="#ea757b"/><path d="M17 15l-3 5h4l-2 5" fill="none" stroke="#ffe074" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Maag / iritasi lambung</b></div><p>Nyeri di ulu hati akibat iritasi lambung. Pola makan teratur membantu menjaga kenyamanan lambung.</p></div>
+          <div class="disorder-card"><div class="disorder-head"><span class="disorder-icon"><svg viewBox="0 0 32 32" width="24" height="24"><circle cx="16" cy="16" r="7" fill="#92e368"/><path d="M16 5v4M16 23v4M5 16h4M23 16h4M8.5 8.5l3 3M20.5 20.5l3 3M23.5 8.5l-3 3M11.5 20.5l-3 3" stroke="#92e368" stroke-width="2" stroke-linecap="round"/></svg></span><b>Keracunan makanan</b></div><p>Terjadi akibat makanan/minuman tercemar kuman atau zat berbahaya. Pilih makanan bersih dan matang.</p></div>
+        </div>
+        <h3 class="sub-lesson-title">Kebiasaan menjaga kesehatan pencernaan</h3>
+        <div class="healthy-grid">
+          <div class="healthy-item"><span>✓</span><p>Makan gizi seimbang serta memperbanyak sayur dan buah berserat.</p></div>
+          <div class="healthy-item"><span>✓</span><p>Minum air putih yang cukup setiap hari agar pencernaan lancar.</p></div>
+          <div class="healthy-item"><span>✓</span><p>Mencuci tangan dengan sabun sebelum makan dan setelah dari toilet.</p></div>
+          <div class="healthy-item"><span>✓</span><p>Mengunyah makanan dengan baik dan tidak terburu-buru.</p></div>
+          <div class="healthy-item"><span>✓</span><p>Menjaga kebersihan alat makan serta memilih makanan bersih dan matang.</p></div>
+          <div class="healthy-item"><span>✓</span><p>Bergerak aktif dan berolahraga secara teratur setiap minggu.</p></div>
+        </div>
+      </article>
+      <div class="material-footer"><span>✓ Jika sudah memahami simulasi organ, lanjutkan ke video pembelajaran atau langsung main game!</span><button type="button" class="primary-button" id="goToVideo">LANJUT KE VIDEO ↗</button></div>
+    </section>
+
+    <section class="video-section hidden" id="videoScreen">
+      <div class="section-heading"><div><div class="eyebrow">VIDEO PEMBELAJARAN • IPA KELAS VIII</div><h2>Belajar lewat visual</h2></div><button type="button" class="close-button" id="closeVideo">✕</button></div>
+      <p class="section-intro">Tonton video edukasi tentang perjalanan makanan di dalam tubuh melalui tautan YouTube.</p>
+      <div class="video-layout">
+        <div class="video-player"><div class="video-placeholder" id="videoPlaceholder"><div class="video-play-icon">▶</div><h3>Video Sistem Pencernaan Manusia</h3><p>Masukkan tautan video YouTube pada kolom di bawah untuk menampilkannya di sini.</p></div><iframe id="educationVideo" class="hidden" title="Video edukasi sistem pencernaan manusia" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+        <div class="video-side"><div class="lesson-number">TONTON DAN PAHAMI</div><h3>Perjalanan makanan di dalam tubuh</h3><p>Perhatikan urutan organ, fungsi setiap organ, dan bagaimana tubuh menyerap zat gizi.</p><label for="videoUrl">Tautan video YouTube</label><input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." /><button type="button" class="primary-button" id="loadVideo">TAMPILKAN VIDEO ↗</button><small id="videoStatus">Catatan: tempel tautan YouTube biasa atau youtu.be.</small></div>
+      </div>
+      <div class="video-check"><span>✦</span><div><b>Setelah menonton, coba ingat tiga hal ini:</b><p>1. Dari organ mana makanan mulai dicerna? 2. Di mana sari-sari makanan paling banyak diserap? 3. Apa perbedaan tugas usus halus dan usus besar?</p></div></div>
+      <div class="material-footer"><span>Sudah mempelajari materi dan menonton video? Sekarang buktikan pemahamanmu dalam petualangan.</span><button type="button" class="primary-button" id="playAfterVideo">MULAI GAME ↗</button></div>
+    </section>
+
+    <!-- LAYAR GAME TERSENDIRI (FULL-VIEWPORT, RESPONSIF UNTUK HP & SMARTBOARD) -->
+    <section class="game-section hidden" id="gameScreen">
+      <div class="game-top-bar">
+        <div class="hud-compact">
+          <button type="button" class="small-action exit-button" id="exitGame">← KELUAR</button>
+          <div class="hud-pill"><span>⚡</span><div><small>ENERGI</small><strong id="scoreValue">0</strong></div></div>
+          <div class="hud-pill"><span>❤️</span><div><small>NYAWA</small><strong id="lifeValue">5</strong></div></div>
+          <div class="hud-pill weapon-hud"><span id="weaponIcon">🧪</span><div><small>SENJATA</small><strong id="weaponName">AMILASE</strong></div></div>
+          <div class="hud-pill"><span>🧠</span><div><small>KUIS</small><strong id="quizValue">0/12</strong></div></div>
+          <div class="hud-pill progress-hud"><div class="progress-label"><small id="zoneLabel">ZONA 1: MULUT</small><strong id="progressValue">0%</strong></div><div class="progress-track"><span id="progressBar"></span></div></div>
+        </div>
+        <div class="game-actions">
+          <button type="button" id="gameBgmBtn" class="small-action" title="Musik">🎵</button>
+          <button type="button" id="gameSfxBtn" class="small-action" title="Suara">♫</button>
+          <button type="button" id="touchToggleBtn" class="small-action" title="Tombol Layar">👆 ON</button>
+          <button type="button" id="pauseButton" class="small-action">Ⅱ</button>
+          <button type="button" id="restartButton" class="small-action">↻</button>
+          <button type="button" id="fullscreenBtn" class="small-action" title="Layar Penuh">⛶</button>
+        </div>
+      </div>
+
+      <div class="rotate-tip">💡 Putar HP miring (Landscape) untuk layar game lebih luas!</div>
+
+      <div class="game-stage">
+        <canvas id="gameCanvas" width="1920" height="1040" aria-label="Arena permainan BIOQUEST"></canvas>
+      </div>
+
+      <div class="touch-controls sb-active">
+        <div class="touch-move">
+          <button type="button" data-key="left">◀ <span class="tc-lbl tc-lbl-move">KIRI</span></button>
+          <button type="button" data-key="right"><span class="tc-lbl tc-lbl-move">KANAN</span> ▶</button>
+        </div>
+        <div class="touch-action">
+          <button type="button" data-key="attack" class="touch-attack">⚔️ <span class="tc-lbl">SERANG</span></button>
+          <button type="button" data-key="skill" class="touch-skill">🧪 <span class="tc-lbl">SKILL</span></button>
+          <button type="button" data-key="dash" class="touch-dash">💨 <span class="tc-lbl">DASH</span></button>
+          <button type="button" data-key="jump" class="touch-jump">▲ <span class="tc-lbl">LOMPAT</span></button>
+        </div>
+      </div>
+
+      <div class="keyboard-strip">
+        <span>[A/D] GERAK</span><span>•</span><span>[SPACE 2x] LOMPAT</span><span>•</span><span>[SHIFT] DASH</span><span>•</span><span>[F/J] SERANG</span><span>•</span><span>[E/K] SKILL ENZIM</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="game-overlay hidden" id="organSimOverlay">
+    <div class="sim-panel">
+      <div class="sim-head"><div><div class="eyebrow" id="simBadge">SIMULASI INTERAKTIF</div><h3 id="simTitle">Mulut</h3></div><button type="button" class="close-button" id="closeOrganSim">✕</button></div>
+      <div class="sim-canvas-wrap"><canvas id="organSimCanvas" width="680" height="340"></canvas></div>
+      <div class="sim-steps-row" id="simStepsRow"></div>
+      <div class="sim-explain-box"><b id="simStepTitle">Tahap 1</b><p id="simStepText">Penjelasan animasi muncul di sini.</p></div>
+      <div class="sim-func-pill" id="simFuncPill">FUNGSI UTAMA: ...</div>
+      <div class="sim-actions">
+        <div class="sim-actions-left"><button type="button" class="small-action" id="simReplayBtn">↻ PUTAR ULANG</button><button type="button" class="small-action" id="simVoiceBtn">🔊 DENGARKAN</button></div>
+        <div class="sim-actions-right"><button type="button" class="small-action" id="simPrevBtn">← SEBELUMNYA</button><button type="button" class="primary-button" id="simNextBtn">ORGAN BERIKUTNYA →</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="game-overlay hidden" id="pauseOverlay"><div class="overlay-panel"><span class="overlay-icon">Ⅱ</span><h3>Permainan dijeda</h3><p>Tarik napas, penjelajah. Siap melanjutkan pertarungan sains?</p><button type="button" class="primary-button" id="resumeButton">LANJUTKAN</button></div></div>
+
+  <div class="game-overlay hidden" id="questionOverlay">
+    <div class="question-panel">
+      <div class="question-kicker">🧠 POS CEK PENGETAHUAN</div>
+      <div class="question-count" id="questionCount">TANTANGAN 1 DARI 12</div>
+      <h3 id="questionText">Pertanyaan akan muncul di sini.</h3>
+      <div id="quizMetaBox" style="margin-bottom:16px;"></div>
+      <div class="answer-list" id="answerList"></div>
+      <p class="answer-feedback" id="answerFeedback" aria-live="polite"></p>
+      <button type="button" class="primary-button hidden" id="continueButton">LANJUTKAN MISI ↗</button>
+    </div>
+  </div>
+
+  <div class="game-overlay hidden" id="resultOverlay">
+    <div class="overlay-panel result-panel"><span class="result-medal" id="resultMedal">🏆</span><div class="eyebrow" id="resultTag">MISI SELESAI</div><h3 id="resultTitle">Penjelajah hebat!</h3><p id="resultSub">Kamu berhasil menyelesaikan perjalanan sistem pencernaan.</p><div class="result-score"><small>TOTAL ENERGI</small><strong id="finalScore">0</strong></div><p class="result-detail" id="resultDetail"></p><button type="button" class="primary-button" id="playAgainButton">MAIN LAGI ↻</button><button type="button" class="text-button" id="homeButton">Kembali ke halaman awal</button></div>
+  </div>
+
+  <footer><span>© 2026 BIOQUEST</span><span>MEDIA PEMBELAJARAN INTERAKTIF • IPA SMP KELAS VIII</span><span>LEARN · PLAY · DISCOVER</span></footer>
+
+  <script>
+    (function () {
+      'use strict';
+      const $ = function (id) { return document.getElementById(id); };
+      const screens = { homeScreen:$('homeScreen'), materialScreen:$('materialScreen'), videoScreen:$('videoScreen'), gameScreen:$('gameScreen') };
+      const navPills = document.querySelectorAll('.top-nav .nav-pill');
+      const canvas = $('gameCanvas'), ctx = canvas ? canvas.getContext('2d') : null;
+      const simCanvas = $('organSimCanvas'), simCtx = simCanvas ? simCanvas.getContext('2d') : null;
+
+      function hideAllOverlays() {
+        ['pauseOverlay','questionOverlay','resultOverlay'].forEach(function (id) { const e=$(id); if(e) e.classList.add('hidden'); });
+        closeOrganSim();
+      }
+
+      function refreshDashboardStats() {
+        try {
+          const best = Number(localStorage.getItem('bioquest_best_score') || 0);
+          if ($('bestScoreBadge')) $('bestScoreBadge').textContent = best;
+          if ($('statusMaterialChip') && localStorage.getItem('bioquest_material_done') === '1') { $('statusMaterialChip').classList.add('done'); $('statusMaterialChip').innerHTML = '<i class="dot"></i> Materi: Sudah Dibaca'; }
+          if ($('statusVideoChip') && localStorage.getItem('bioquest_video_done') === '1') { $('statusVideoChip').classList.add('done'); $('statusVideoChip').innerHTML = '<i class="dot"></i> Video: Sudah Dibuka'; }
+        } catch (e) {}
+      }
+
+      function showScreen(targetId) {
+        if (targetId !== 'gameScreen') { hideAllOverlays(); stopGameLoop(); }
+        Object.keys(screens).forEach(function (id) { if (screens[id]) screens[id].classList.toggle('hidden', id !== targetId); });
+        navPills.forEach(function (p) { p.classList.toggle('active', p.getAttribute('data-nav') === targetId); });
+        try {
+          if (targetId === 'materialScreen') localStorage.setItem('bioquest_material_done', '1');
+          if (targetId === 'videoScreen') localStorage.setItem('bioquest_video_done', '1');
+        } catch (e) {}
+        refreshDashboardStats();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function onClk(id, fn) { const el = $(id); if (el) el.addEventListener('click', fn); }
+      navPills.forEach(function (b) { b.addEventListener('click', function () { SFX.click(); const t = b.getAttribute('data-nav'); if (t === 'gameScreen') startGame(); else showScreen(t); }); });
+      onClk('brandHome', function (e) { e.preventDefault(); SFX.click(); showScreen('homeScreen'); });
+      onClk('materialButton', function () { SFX.click(); showScreen('materialScreen'); });
+      onClk('closeMaterial', function () { SFX.click(); showScreen('homeScreen'); });
+      onClk('goToVideo', function () { SFX.click(); showScreen('videoScreen'); });
+      onClk('dashQuickVideo', function () { SFX.click(); showScreen('videoScreen'); });
+      onClk('closeVideo', function () { SFX.click(); showScreen('homeScreen'); });
+      onClk('startButton', function () { SFX.click(); startGame(); });
+      onClk('playAfterVideo', function () { SFX.click(); startGame(); });
+      onClk('exitGame', function () { SFX.click(); showScreen('homeScreen'); });
+      onClk('homeButton', function () { SFX.click(); showScreen('homeScreen'); });
+
+      function bindCard(cId, bId, fn) {
+        const c = $(cId), b = $(bId);
+        if (c) { c.addEventListener('click', function (e) { e.stopPropagation(); SFX.click(); fn(); }); c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); SFX.click(); fn(); } }); }
+        if (b) b.addEventListener('click', function (e) { e.stopPropagation(); SFX.click(); fn(); });
+      }
+      bindCard('cardPortalMaterial', 'dashMaterialCardBtn', function () { showScreen('materialScreen'); });
+      bindCard('cardPortalVideo', 'dashVideoCardBtn', function () { showScreen('videoScreen'); });
+      bindCard('cardPortalGame', 'dashGameCardBtn', function () { startGame(); });
+
+      document.querySelectorAll('.material-toc .toc-chip').forEach(function (b) {
+        b.addEventListener('click', function () { SFX.click(); const t = $(b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior:'smooth', block:'start' }); });
+      });
+
+      let touchButtonsOn = true;
+      onClk('touchToggleBtn', function () {
+        touchButtonsOn = !touchButtonsOn;
+        $('touchToggleBtn').textContent = '👆 ' + (touchButtonsOn ? 'ON' : 'OFF');
+        document.querySelector('.touch-controls').classList.toggle('sb-active', touchButtonsOn);
+        SFX.click();
+      });
+      if ($('fullscreenBtn')) {
+        if (!document.documentElement.requestFullscreen) $('fullscreenBtn').classList.add('hidden');
+        else {
+          onClk('fullscreenBtn', function () {
+            SFX.click();
+            if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+            else document.exitFullscreen().catch(function () {});
+          });
+          document.addEventListener('fullscreenchange', function () { $('fullscreenBtn').textContent = document.fullscreenElement ? '✕' : '⛶'; });
+        }
+      }
+
+      // ===== AUDIO & BGM =====
+      let soundEnabled = true, musicEnabled = true, audioCtx = null, bgmGain = null, bgmTimer = null, bgmStep = 0;
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { audioCtx = new AC(); bgmGain = audioCtx.createGain(); bgmGain.gain.value = musicEnabled ? .85 : 0; bgmGain.connect(audioCtx.destination); } }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+        if (audioCtx && !bgmTimer) startBGMLoop();
+        return audioCtx;
+      }
+      function syncBGMVolume() { if (audioCtx && bgmGain) bgmGain.gain.setTargetAtTime(soundEnabled && musicEnabled ? .85 : 0, audioCtx.currentTime, .05); }
+      function syncAudioLabels() {
+        if ($('soundToggle')) $('soundToggle').innerHTML = '♫ <span>SUARA: ' + (soundEnabled ? 'ON' : 'OFF') + '</span>';
+        if ($('bgmToggle')) $('bgmToggle').innerHTML = '🎵 <span>MUSIK: ' + (musicEnabled ? 'ON' : 'OFF') + '</span>';
+        if ($('gameSfxBtn')) $('gameSfxBtn').textContent = soundEnabled ? '♫' : '🔇';
+        if ($('gameBgmBtn')) $('gameBgmBtn').textContent = musicEnabled ? '🎵' : '🔕';
+      }
+      function toggleSound() { soundEnabled = !soundEnabled; if (soundEnabled) { ensureAudio(); SFX.click(); } syncBGMVolume(); syncAudioLabels(); }
+      function toggleMusic() { musicEnabled = !musicEnabled; ensureAudio(); SFX.click(); syncBGMVolume(); syncAudioLabels(); }
+      onClk('soundToggle', toggleSound); onClk('gameSfxBtn', toggleSound);
+      onClk('bgmToggle', toggleMusic); onClk('gameBgmBtn', toggleMusic);
+
+      function playTone(f, d, tp, vol, sl) {
+        if (!soundEnabled) return; const ac = ensureAudio(); if (!ac) return;
+        try {
+          const n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+          o.type = tp || 'sine'; o.frequency.setValueAtTime(f, n); if (sl) o.frequency.exponentialRampToValueAtTime(Math.max(40, sl), n + d);
+          g.gain.setValueAtTime(vol || .11, n); g.gain.exponentialRampToValueAtTime(.001, n + d);
+          o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + d);
+        } catch (e) {}
+      }
+      function playMusicNote(f, d, tp, vol) {
+        if (!audioCtx || !bgmGain || !soundEnabled || !musicEnabled || !f) return;
+        try {
+          const n = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = tp || 'triangle'; o.frequency.setValueAtTime(f, n);
+          g.gain.setValueAtTime(.001, n); g.gain.linearRampToValueAtTime(vol, n + .015); g.gain.exponentialRampToValueAtTime(.0008, n + d);
+          o.connect(g); g.connect(bgmGain); o.start(n); o.stop(n + d + .02);
+        } catch (e) {}
+      }
+      function playDrumTick(kick) {
+        if (!audioCtx || !bgmGain || !soundEnabled || !musicEnabled) return;
+        try {
+          const n = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = kick ? 'sine' : 'triangle'; o.frequency.setValueAtTime(kick ? 125 : 1400, n);
+          o.frequency.exponentialRampToValueAtTime(kick ? 42 : 480, n + (kick ? .09 : .03));
+          g.gain.setValueAtTime(kick ? .075 : .016, n); g.gain.exponentialRampToValueAtTime(.001, n + (kick ? .1 : .035));
+          o.connect(g); g.connect(bgmGain); o.start(n); o.stop(n + (kick ? .11 : .04));
+        } catch (e) {}
+      }
+      const BGM = {
+        menu:{ms:250,lt:'sine',lv:.042,bv:.038,dr:false,l:[440,0,523.25,659.25,349.23,0,440,523.25,523.25,0,659.25,783.99,392,0,493.88,587.33],b:[110,0,0,0,87.31,0,0,0,130.81,0,0,0,98,0,0,0]},
+        z0:{ms:170,lt:'triangle',lv:.052,bv:.048,dr:true,l:[523.25,659.25,783.99,659.25,880,0,783.99,659.25,587.33,659.25,698.46,587.33,523.25,0,392,493.88],b:[130.81,0,130.81,0,174.61,0,174.61,0,146.83,0,146.83,0,196,0,196,0]},
+        z1:{ms:165,lt:'triangle',lv:.052,bv:.048,dr:true,l:[587.33,698.46,880,698.46,783.99,0,698.46,659.25,587.33,523.25,587.33,698.46,659.25,0,523.25,440],b:[146.83,0,146.83,0,116.54,0,116.54,0,130.81,0,130.81,0,110,0,164.81,0]},
+        z2:{ms:160,lt:'triangle',lv:.055,bv:.05,dr:true,l:[659.25,783.99,987.77,783.99,880,0,783.99,659.25,587.33,659.25,783.99,880,987.77,0,783.99,659.25],b:[164.81,0,164.81,0,130.81,0,130.81,0,146.83,0,146.83,0,196,0,196,0]},
+        boss:{ms:132,lt:'sawtooth',lv:.036,bv:.056,dr:true,l:[329.63,329.63,493.88,329.63,440,493.88,523.25,493.88,349.23,349.23,523.25,349.23,493.88,440,392,440],b:[82.41,82.41,164.81,82.41,82.41,82.41,164.81,110,87.31,87.31,174.61,87.31,98,98,196,98]}
+      };
+      function getTrack() {
+        if (screens.videoScreen && !screens.videoScreen.classList.contains('hidden')) return null;
+        if (screens.gameScreen && !screens.gameScreen.classList.contains('hidden') && state) {
+          if (gameState === 'paused' || gameState === 'ended') return null;
+          if (gameState === 'question') return BGM.menu;
+          if (state.bosses.some(function (b) { return b.active && !b.defeated; })) return BGM.boss;
+          return BGM['z' + getZoneIndex(state.player.x)] || BGM.z0;
+        }
+        return BGM.menu;
+      }
+      function startBGMLoop() {
+        if (bgmTimer) return;
+        (function tick() {
+          const tr = getTrack(), dl = tr ? tr.ms : 300;
+          if (tr && audioCtx && audioCtx.state === 'running' && soundEnabled && musicEnabled) {
+            const i = bgmStep % 16;
+            if (tr.l[i] > 0) playMusicNote(tr.l[i], (dl / 1000) * 1.15, tr.lt, tr.lv);
+            if (tr.b[i] > 0) playMusicNote(tr.b[i], (dl / 1000) * 1.4, 'sine', tr.bv);
+            if (tr.dr) { if (i % 4 === 0) playDrumTick(true); else if (i % 2 === 1) playDrumTick(false); }
+            bgmStep = (bgmStep + 1) % 16;
+          }
+          bgmTimer = setTimeout(tick, dl);
+        })();
+      }
+      window.addEventListener('pointerdown', function () { ensureAudio(); syncBGMVolume(); }, { once: true });
+      window.addEventListener('keydown', function () { ensureAudio(); syncBGMVolume(); }, { once: true });
+
+      const SFX = {
+        click: function () { playTone(560,.06,'triangle',.08,720); },
+        jump: function () { playTone(280,.13,'sine',.1,560); },
+        doubleJump: function () { playTone(420,.14,'triangle',.11,780); },
+        dash: function () { playTone(480,.12,'sawtooth',.08,180); },
+        bounce: function () { playTone(240,.22,'sine',.13,860); },
+        shoot: function () { playTone(700,.08,'triangle',.08,340); },
+        skill: function () { playTone(300,.22,'sawtooth',.1,900); setTimeout(function(){playTone(540,.24,'sine',.1,220);},70); },
+        hit: function () { playTone(210,.1,'square',.08,95); },
+        bossHit: function () { playTone(140,.16,'sawtooth',.12,65); },
+        bossWin: function () { [392,523,659,784].forEach(function(f,i){setTimeout(function(){playTone(f,.2,'triangle',.13);},i*95);}); },
+        coin: function () { playTone(660,.08,'sine',.09,880); setTimeout(function(){playTone(880,.1,'sine',.09,1170);},50); },
+        hurt: function () { playTone(150,.26,'sawtooth',.14,65); },
+        correct: function () { [523,659,784].forEach(function(f,i){setTimeout(function(){playTone(f,.14,'triangle',.12);},i*90);}); },
+        wrong: function () { playTone(250,.14,'sawtooth',.11,190); setTimeout(function(){playTone(180,.2,'sawtooth',.11,130);},120); },
+        win: function () { [523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){playTone(f,.2,'triangle',.13);},i*110);}); }
+      };
+
+      // ===== SIMULASI ANIMASI ORGAN =====
+      const ORGAN_KEYS = ['mulut','kerongkongan','lambung','ususHalus','ususBesar','rektum','hati','empedu','pankreas'];
+      const ORGAN_SIMS = {
+        mulut:{badge:'ORGAN UTAMA 01 • PENCERNAAN AWAL',title:'Mulut (Gigi, Lidah & Air Liur)',func:'FUNGSI: MENGUNYAH SECARA MEKANIS & MEMECAH AMILUM DENGAN ENZIM AMILASE',steps:[
+          {t:'1. Pengunyahan Gigi',d:'Gigi memotong, merobek, dan melumatkan potongan makanan besar menjadi butiran kecil (pencernaan mekanis).'},
+          {t:'2. Air Liur & Lidah',d:'Kelenjar ludah membasahi makanan agar licin, lalu lidah mengaduk dan mendorongnya ke belakang.'},
+          {t:'3. Enzim Amilase Bekerja',d:'Enzim amilase pada air liur mulai menguraikan zat tepung (amilum) menjadi gula sederhana (pencernaan kimiawi).'}
+        ]},
+        kerongkongan:{badge:'ORGAN UTAMA 02 • JALUR DORONG',title:'Kerongkongan (Esofagus)',func:'FUNGSI: MENDORONG BOLUS MAKANAN KE LAMBUNG LEWAT GERAK PERISTALTIK',steps:[
+          {t:'1. Bolus Masuk',d:'Makanan yang sudah dikunyah membentuk gumpalan lunak bernama bolus lalu masuk ke kerongkongan.'},
+          {t:'2. Otot Mengerut & Mengendur',d:'Otot di belakang bolus berkontraksi (mengerut), sedangkan otot di depannya berelaksasi (mengendur).'},
+          {t:'3. Gerak Peristaltik',d:'Gelombang dorongan ini membawa makanan turun ke lambung bahkan saat tubuh berbaring.'}
+        ]},
+        lambung:{badge:'ORGAN UTAMA 03 • PENGOLAHAN ASAM',title:'Lambung (HCl & Enzim Pepsin)',func:'FUNGSI: MENGADUK MAKANAN, MEMBUNUH KUMAN (HCl), & MENCERNA PROTEIN (PEPSIN)',steps:[
+          {t:'1. Pengadukan Otot',d:'Dinding berotot lambung meremas dan mengaduk makanan bercampur getah lambung menjadi bubur makanan.'},
+          {t:'2. HCl Membunuh Kuman',d:'Asam klorida (HCl) menciptakan suasana asam yang membunuh kuman yang terbawa bersama makanan.'},
+          {t:'3. Enzim Pepsin',d:'Suasana asam mengaktifkan enzim pepsin untuk memecah rantai protein menjadi bagian lebih kecil (pepton).'}
+        ]},
+        ususHalus:{badge:'ORGAN UTAMA 04 • PENYERAPAN GIZI',title:'Usus Halus & Jonjot Usus (Vili)',func:'FUNGSI: MENYELESAIKAN PENCERNAAN & MENYERAP SARI MAKANAN KE DARAH',steps:[
+          {t:'1. Pencernaan Tuntas',d:'Zat gizi diuraikan tuntas menjadi glukosa, asam amino, asam lemak, dan gliserol oleh enzim.'},
+          {t:'2. Jonjot Usus (Vili)',d:'Dinding usus halus berlipat penuh tonjolan halus (vili) agar permukaan penyerapan zat gizi sangat luas.'},
+          {t:'3. Masuk ke Darah',d:'Sari makanan diserap menembus vili masuk ke pembuluh darah untuk diedarkan ke seluruh tubuh.'}
+        ]},
+        ususBesar:{badge:'ORGAN UTAMA 05 • PENYERAPAN AIR',title:'Usus Besar (Kolon)',func:'FUNGSI: MENYERAP KEMBALI AIR & MINERAL SERTA MEMBENTUK FESES',steps:[
+          {t:'1. Sisa Makanan Masuk',d:'Ampas makanan yang tidak tercerna (serat) masuk ke usus besar dalam keadaan masih berair.'},
+          {t:'2. Penyerapan Air & Mineral',d:'Dinding usus besar menyerap kembali sebagian besar air dan mineral agar tubuh tidak dehidrasi.'},
+          {t:'3. Pembentukan Feses',d:'Bakteri baik membantu menghasilkan vitamin K/B, sementara ampas makanan memadat menjadi feses.'}
+        ]},
+        rektum:{badge:'ORGAN UTAMA 06 • AKHIR PERJALANAN',title:'Rektum & Anus',func:'FUNGSI: MENYIMPAN FESES SEMENTARA & MENGELUARKANNYA (DEFEKASI)',steps:[
+          {t:'1. Penyimpanan Sementara',d:'Feses yang sudah padat disimpan sementara di ruang rektum sebelum waktunya dibuang.'},
+          {t:'2. Sinyal Otot Sfingter',d:'Saat rektum penuh, saraf memberi sinyal rasa ingin buang air besar agar otot anus bersiap.'},
+          {t:'3. Proses Defekasi',d:'Otot sfingter anus membuka dan mendorong feses keluar tubuh. Proses ini disebut defekasi.'}
+        ]},
+        hati:{badge:'ORGAN BANTU 01 • PENGHASIL EMPEDU',title:'Hati (Hepar)',func:'FUNGSI: MEMPRODUKSI CAIRAN EMPEDU UNTUK MEMBANTU PENCERNAAN LEMAK',steps:[
+          {t:'1. Produksi Empedu',d:'Sel-sel hati memproduksi cairan empedu berwarna kuning kehijauan.'},
+          {t:'2. Saluran Empedu',d:'Cairan empedu mengalir keluar lewat saluran hati menuju kantung empedu.'},
+          {t:'3. Membantu Usus Halus',d:'Meski makanan tidak melewati hati, empedunya penting untuk memecah gumpalan lemak di usus halus.'}
+        ]},
+        empedu:{badge:'ORGAN BANTU 02 • EMULSI LEMAK',title:'Kantung Empedu',func:'FUNGSI: MENYIMPAN EMPEDU & MENGEMULSIKAN LEMAK MENJADI TETESAN KECIL',steps:[
+          {t:'1. Menampung Empedu',d:'Cairan empedu dari hati disimpan dan dipekatkan sementara di kantung empedu.'},
+          {t:'2. Disalurkan Saat Lemak Masuk',d:'Ketika makanan berlemak masuk usus halus, kantung empedu menyemprotkan cairan empedu.'},
+          {t:'3. Emulsi Fisik (Bukan Enzim)',d:'Empedu memecah gumpalan lemak besar menjadi tetesan kecil agar mudah diuraikan enzim lipase.'}
+        ]},
+        pankreas:{badge:'ORGAN BANTU 03 • PABRIK ENZIM',title:'Pankreas',func:'FUNGSI: MENGHASILKAN GETAH PANKREAS (AMILASE, TRIPSIN, LIPASE)',steps:[
+          {t:'1. Membuat 3 Enzim',d:'Pankreas menghasilkan getah berisi Amilase (karbohidrat), Tripsin (protein), dan Lipase (lemak).'},
+          {t:'2. Mengalir ke Usus Halus',d:'Enzim dialirkan melalui saluran pankreas menuju bagian awal usus halus (duodenum).'},
+          {t:'3. Menetralkan Asam',d:'Pankreas juga menghasilkan bikarbonat untuk menetralkan bubur asam dari lambung.'}
+        ]}
+      };
+
+      let sim = { key:null, step:0, t:0, auto:0, raf:null, last:0 };
+      function setSimStep(idx) {
+        const d = ORGAN_SIMS[sim.key]; if (!d) return;
+        sim.step = idx % d.steps.length; sim.auto = 0;
+        Array.prototype.forEach.call($('simStepsRow').children, function (b, i) { b.classList.toggle('active', i === sim.step); });
+        $('simStepTitle').textContent = d.steps[sim.step].t;
+        $('simStepText').textContent = d.steps[sim.step].d;
+      }
+      function drawSimBanner(c, txt, col) {
+        c.save(); c.fillStyle='rgba(7,23,36,0.85)'; c.beginPath(); c.roundRect(40,14,600,34,9); c.fill();
+        c.fillStyle=col; c.font='800 14.5px "DM Mono",monospace'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(txt,340,31); c.restore();
+      }
+      function drawSimFrame(dt) {
+        if (!simCtx || !sim.key) return;
+        sim.t += dt; sim.auto += dt;
+        if (sim.auto >= 3.8) setSimStep((sim.step + 1) % 3);
+        const c = simCtx, t = sim.t, st = sim.step, k = sim.key;
+        c.clearRect(0, 0, 680, 340);
+        const bg = c.createLinearGradient(0, 0, 0, 340); bg.addColorStop(0,'#0a2536'); bg.addColorStop(1,'#061522');
+        c.fillStyle = bg; c.fillRect(0, 0, 680, 340);
+        c.strokeStyle = 'rgba(114,240,193,0.06)'; c.lineWidth = 1;
+        for (let gx=0; gx<680; gx+=40) { c.beginPath(); c.moveTo(gx,0); c.lineTo(gx,340); c.stroke(); }
+        for (let gy=0; gy<340; gy+=40) { c.beginPath(); c.moveTo(0,gy); c.lineTo(680,gy); c.stroke(); }
+
+        if (k === 'mulut') {
+          const ch = Math.abs(Math.sin(t*4))*22;
+          c.fillStyle='#5c1826'; c.beginPath(); c.roundRect(110,55,460,230,55); c.fill(); c.strokeStyle='#e66474'; c.lineWidth=14; c.stroke();
+          c.fillStyle='#f3fbfc';
+          for (let i=0;i<6;i++) { c.beginPath(); c.roundRect(185+i*52,74+ch*.45,42,34,8); c.fill(); c.beginPath(); c.roundRect(185+i*52,230-ch*.5,42,34,8); c.fill(); }
+          c.fillStyle='#ff8b9a'; c.beginPath(); c.ellipse(340,260,145,24,0,Math.PI,Math.PI*2); c.fill();
+          const n = st === 0 ? 3 : 8;
+          for (let i=0;i<n;i++) { c.fillStyle = st===2&&i%2===0?'#72f0c1':'#ffb86b'; c.beginPath(); c.arc(230+(i*38)%230+Math.sin(t*3+i)*6, 165+Math.cos(t*4+i)*14, st===0?15:8, 0, Math.PI*2); c.fill(); }
+          if (st>=1) for (let d=0;d<5;d++) { c.fillStyle='#69d7ef'; c.beginPath(); c.arc(165+d*88, 90+((t*95+d*42)%110), 6, 0, Math.PI*2); c.fill(); }
+          drawSimBanner(c, st===0?'GIGI MENGUNYAH (MEKANIS)':(st===1?'AIR LIUR + LIDAH MENGADUK':'AMILASE: AMILUM → GULA SEDERHANA'), '#72f0c1');
+        } else if (k === 'kerongkongan') {
+          const bx = 130 + ((t * .35) % 1) * 420;
+          c.fillStyle='#6f2233'; c.fillRect(90,95,500,150); c.fillStyle='#d96b78';
+          for (let x=90;x<=590;x+=12) { const bh=(x<bx&&x>bx-95)?Math.sin(((bx-x)/95)*Math.PI)*34:0; c.fillRect(x,82,13,24+bh); c.fillRect(x,234-bh,13,24+bh); }
+          c.fillStyle='#ffb86b'; c.beginPath(); c.ellipse(bx,170,32,24,0,0,Math.PI*2); c.fill();
+          c.fillStyle='#72f0c1'; c.font='800 22px sans-serif'; c.textAlign='center'; c.fillText('→  GERAK PERISTALTIK  →',340,305);
+          drawSimBanner(c, 'OTOT BELAKANG MENGERUT • OTOT DEPAN MENGENDUR', '#ffb86b');
+        } else if (k === 'lambung') {
+          c.save(); c.translate(340,175+Math.sin(t*4.5)*6); c.rotate(Math.sin(t*2.5)*.04);
+          c.fillStyle='#b43c48'; c.strokeStyle='#f28b93'; c.lineWidth=10; c.beginPath(); c.arc(0,10,118,0,Math.PI*2); c.fill(); c.stroke();
+          c.fillStyle='rgba(114,240,193,0.35)'; c.beginPath(); c.arc(0,10,108,.2,Math.PI-.2); c.fill();
+          for (let i=0;i<4;i++) { c.fillStyle=st>=1&&Math.sin(t*6+i)>0?'#72f0c1':'#85e05c'; c.beginPath(); c.arc(-55+i*38+Math.sin(t*3+i)*10,25+Math.cos(t*4+i)*14,st>=1?7:12,0,Math.PI*2); c.fill(); }
+          for (let p=0;p<5;p++) { c.fillStyle='#ffd0d6'; c.beginPath(); c.arc(-60+p*30,-30+Math.sin(t*5+p)*10,st===2?7:13,0,Math.PI*2); c.fill(); }
+          c.restore();
+          drawSimBanner(c, st===0?'OTOT LAMBUNG MENGADUK MAKANAN':(st===1?'ASAM HCl MEMBUNUH KUMAN':'ENZIM PEPSIN MEMECAH PROTEIN'), '#72f0c1');
+        } else if (k === 'ususHalus') {
+          c.fillStyle='#8c2233'; c.fillRect(50,260,580,42); c.fillStyle='#eb5e70'; c.font='700 13px DM Mono,monospace'; c.textAlign='center';
+          c.fillText('ALIRAN DARAH (MENGEDARKAN ZAT GIZI KE SELURUH TUBUH)',340,286);
+          c.fillStyle='#e88b7d'; c.strokeStyle='#ffc3b8'; c.lineWidth=3;
+          for (let vx=85;vx<=595;vx+=72) { const sw=Math.sin(t*3+vx*.02)*5; c.beginPath(); c.moveTo(vx-26,260); c.quadraticCurveTo(vx+sw,105,vx+26,260); c.fill(); c.stroke(); }
+          const cols=['#72f0c1','#69d7ef','#ffb86b','#ff96a3'];
+          for (let n=0;n<8;n++) { c.fillStyle=cols[n%4]; c.beginPath(); c.arc(95+n*70+Math.sin(t*3+n)*10,60+((t*70+n*35)%210),8,0,Math.PI*2); c.fill(); }
+          drawSimBanner(c, 'JONJOT USUS (VILI) MENYERAP GLUKOSA, ASAM AMINO, VITAMIN & LEMAK', '#72f0c1');
+        } else if (k === 'ususBesar') {
+          c.fillStyle='#b55652'; for (let i=0;i<6;i++) { c.beginPath(); c.arc(130+i*84,175,52,0,Math.PI*2); c.fill(); }
+          for (let w=0;w<6;w++) { const wy=155-((t*55+w*22)%95); c.fillStyle='#69d7ef'; c.beginPath(); c.arc(130+w*84,wy,8,0,Math.PI*2); c.fill(); c.beginPath(); c.arc(130+w*84,340-wy,8,0,Math.PI*2); c.fill(); }
+          c.fillStyle='#8c5332'; c.beginPath(); c.roundRect(140+((t*60)%400),155,64,40,16); c.fill();
+          drawSimBanner(c, 'AIR & MINERAL DISERAP KEMBALI → AMPAS MEMADAT JADI FESES', '#69d7ef');
+        } else if (k === 'rektum') {
+          c.fillStyle='#a84f4c'; c.beginPath(); c.roundRect(235,55,210,210,24); c.fill();
+          c.fillStyle='#6e282b'; c.beginPath(); c.roundRect(265,65,150,190,18); c.fill();
+          c.fillStyle='#8c5332'; c.beginPath(); c.roundRect(305,85+((t*.4)%1)*165,70,48,16); c.fill();
+          const gap=st===2?42:14; c.fillStyle='#e88b88';
+          c.beginPath(); c.roundRect(245,250,95-gap*.5,28,12); c.fill(); c.beginPath(); c.roundRect(340+gap*.5,250,95-gap*.5,28,12); c.fill();
+          drawSimBanner(c, st===0?'FESES DISIMPAN SEMENTARA DI REKTUM':(st===1?'SINYAL OTOT SFINGTER ANUS':'DEFEKASI: FESES DIKELUARKAN'), '#72f0c1');
+        } else if (k === 'hati') {
+          const ps=1+Math.sin(t*3)*.03; c.save(); c.translate(320,150); c.scale(ps,ps);
+          c.fillStyle='#a83c32'; c.strokeStyle='#e27b6e'; c.lineWidth=4;
+          c.beginPath(); c.moveTo(-130,35); c.quadraticCurveTo(-125,-85,20,-75); c.quadraticCurveTo(150,-70,145,-15); c.quadraticCurveTo(95,35,10,45); c.quadraticCurveTo(-75,95,-130,35); c.fill(); c.stroke(); c.restore();
+          c.strokeStyle='#53c77c'; c.lineWidth=10; c.beginPath(); c.moveTo(350,185); c.lineTo(350,290); c.stroke();
+          for (let d=0;d<4;d++) { c.fillStyle='#72f0a1'; c.beginPath(); c.arc(350,195+((t*85+d*28)%95),8,0,Math.PI*2); c.fill(); }
+          drawSimBanner(c, 'HATI MEMPRODUKSI CAIRAN EMPEDU → DIALIRKAN KE KANTUNG EMPEDU', '#72f0a1');
+        } else if (k === 'empedu') {
+          const sq=1-Math.abs(Math.sin(t*2.5))*.08; c.save(); c.translate(200,145); c.scale(sq,1/sq);
+          c.fillStyle='#329c5a'; c.strokeStyle='#72f0a1'; c.lineWidth=4; c.beginPath(); c.ellipse(0,0,52,72,.2,0,Math.PI*2); c.fill(); c.stroke(); c.restore();
+          c.strokeStyle='#53c77c'; c.lineWidth=8; c.beginPath(); c.moveTo(235,185); c.lineTo(335,215); c.stroke();
+          const dx=245+((t*110)%105); c.fillStyle='#72f0a1'; c.beginPath(); c.arc(dx,188+(dx-245)*.28,7,0,Math.PI*2); c.fill();
+          c.fillStyle='#f2b83f'; c.beginPath(); c.arc(410,210,36,0,Math.PI*2); c.fill();
+          c.fillStyle='#fff'; c.font='800 22px sans-serif'; c.textAlign='center'; c.fillText('→',480,218);
+          for (let f=0;f<6;f++) { c.fillStyle='#ffe074'; c.beginPath(); c.arc(540+(f%3)*28,185+Math.floor(f/3)*38+Math.sin(t*4+f)*5,10,0,Math.PI*2); c.fill(); }
+          drawSimBanner(c, 'EMPEDU MENGEMULSIKAN LEMAK BESAR MENJADI TETESAN KECIL', '#ffd977');
+        } else if (k === 'pankreas') {
+          c.fillStyle='#e59c3e'; c.strokeStyle='#ffd07b'; c.lineWidth=4; c.beginPath(); c.ellipse(240,175,145,48,-.15,0,Math.PI*2); c.fill(); c.stroke();
+          c.strokeStyle='#fff0c4'; c.lineWidth=6; c.beginPath(); c.moveTo(130,190); c.lineTo(480,155); c.stroke();
+          const cols=['#72f0c1','#ff9ca8','#ffb86b'], nms=['AMILASE','TRIPSIN','LIPASE'];
+          for (let e=0;e<3;e++) {
+            const ex=220+((t*120+e*90)%280), ey=180-(ex-220)*.1+(e-1)*14;
+            c.fillStyle=cols[e]; c.beginPath(); c.arc(ex,ey,10,0,Math.PI*2); c.fill();
+            c.font='700 14px DM Mono,monospace'; c.textAlign='left'; c.fillText('● '+nms[e],515,130+e*44);
+          }
+          drawSimBanner(c, 'PANKREAS MENGHASILKAN ENZIM KARBOHIDRAT, PROTEIN & LEMAK', '#ffd07b');
+        }
+
+        sim.raf = requestAnimationFrame(function (now) { const dt2 = Math.min(.05, (now - sim.last) / 1000); sim.last = now; drawSimFrame(dt2); });
+      }
+
+      function openOrganSim(key) {
+        const d = ORGAN_SIMS[key]; if (!d || !$('organSimOverlay')) return;
+        SFX.click(); if (sim.raf) cancelAnimationFrame(sim.raf);
+        if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+        sim.key = key; sim.t = 0; sim.auto = 0;
+        $('simBadge').textContent = d.badge; $('simTitle').textContent = d.title; $('simFuncPill').textContent = d.func;
+        $('simStepsRow').innerHTML = '';
+        d.steps.forEach(function (st, i) {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'sim-step-btn'; b.textContent = st.t;
+          b.addEventListener('click', function () { SFX.click(); setSimStep(i); });
+          $('simStepsRow').appendChild(b);
+        });
+        setSimStep(0);
+        $('organSimOverlay').classList.remove('hidden'); $('organSimOverlay').scrollTop = 0;
+        sim.last = performance.now();
+        sim.raf = requestAnimationFrame(function (now) { sim.last = now; drawSimFrame(.016); });
+      }
+      function closeOrganSim() {
+        if (sim.raf) { cancelAnimationFrame(sim.raf); sim.raf = null; }
+        if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
+        if ($('organSimOverlay')) $('organSimOverlay').classList.add('hidden');
+      }
+      document.querySelectorAll('.clickable-organ').forEach(function (card) {
+        card.addEventListener('click', function () { openOrganSim(card.getAttribute('data-organ')); });
+        card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openOrganSim(card.getAttribute('data-organ')); } });
+      });
+      onClk('closeOrganSim', function () { SFX.click(); closeOrganSim(); });
+      onClk('simReplayBtn', function () { SFX.click(); sim.t = 0; setSimStep(0); });
+      onClk('simVoiceBtn', function () {
+        SFX.click(); const d = ORGAN_SIMS[sim.key]; if (!d || !('speechSynthesis' in window)) return;
+        try { window.speechSynthesis.cancel(); const st = d.steps[sim.step]; const u = new SpeechSynthesisUtterance(d.title+'. '+st.t+'. '+st.d); u.lang='id-ID'; u.rate=.98; window.speechSynthesis.speak(u); } catch (e) {}
+      });
+      onClk('simPrevBtn', function () { const i = ORGAN_KEYS.indexOf(sim.key); openOrganSim(ORGAN_KEYS[(i - 1 + ORGAN_KEYS.length) % ORGAN_KEYS.length]); });
+      onClk('simNextBtn', function () { const i = ORGAN_KEYS.indexOf(sim.key); openOrganSim(ORGAN_KEYS[(i + 1) % ORGAN_KEYS.length]); });
+
+      onClk('loadVideo', function () {
+        const raw = ($('videoUrl').value || '').trim();
+        const m = raw.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|[?&]v=)([A-Za-z0-9_-]{11})/);
+        if (!m || !m[1]) { $('videoStatus').textContent = 'Tautan tidak dikenali. Gunakan tautan YouTube yang valid.'; $('videoStatus').style.color = '#ff9c92'; SFX.wrong(); return; }
+        $('educationVideo').src = 'https://www.youtube.com/embed/' + m[1] + '?rel=0';
+        $('educationVideo').classList.remove('hidden'); $('videoPlaceholder').classList.add('hidden');
+        $('videoStatus').textContent = '✓ Video YouTube berhasil dimuat!'; $('videoStatus').style.color = '#72f0c1'; SFX.correct();
+      });
+
+      const QUESTIONS = [
+        {topic:'Konsep Dasar',q:'Pencernaan yang mengubah ukuran makanan secara fisik menggunakan gigi di mulut disebut pencernaan...',options:['Kimiawi','Mekanis','Biologis','Osmosis'],answer:1,hint:'Kata kuncinya: "secara fisik" seperti mengunyah tanpa enzim.',explain:'Pencernaan mekanis menghancurkan makanan secara fisik dari ukuran besar menjadi potongan kecil agar mudah dicerna enzim.',compare:'Pencernaan kimiawi menggunakan enzim untuk mengubah struktur molekul makanan.',gameLink:'Di Zona 1, tembakanmu menggabungkan penghancuran fisik dan enzim amilase!'},
+        {topic:'Enzim Mulut',q:'Enzim pada air liur di mulut yang membantu memecah zat tepung (amilum) menjadi gula sederhana adalah...',options:['Pepsin','Lipase','Amilase','HCl'],answer:2,hint:'Namanya mirip dengan "amilum" (zat tepung).',explain:'Air liur mengandung enzim amilase (ptialin) yang mulai memecah amilum menjadi gula sederhana (maltosa).',compare:'Pepsin untuk protein di lambung, Lipase untuk lemak di usus halus, HCl adalah asam lambung.',gameLink:'Senjata Zona 1 adalah Amilase untuk mengurai gumpalan pati!'},
+        {topic:'Kerongkongan',q:'Gerakan meremas dan mendorong makanan di sepanjang kerongkongan menuju lambung disebut...',options:['Gerak peristaltik','Gerak refleks','Gerak difusi','Gerak osmosis'],answer:0,hint:'Otot kerongkongan mengerut dan mengendur bergantian.',explain:'Gerak peristaltik adalah kontraksi dan relaksasi otot polos secara bergantian yang mendorong bolus menuju lambung.',compare:'Difusi dan osmosis adalah perpindahan zat lewat membran sel.',gameLink:'Aliran biru di Zona 1 menggambarkan dorongan gerak peristaltik!'},
+        {topic:'Urutan Organ',q:'Urutan saluran pencernaan manusia yang dilalui makanan secara berurutan adalah...',options:['Mulut → Lambung → Kerongkongan → Usus halus → Usus besar','Mulut → Kerongkongan → Lambung → Usus halus → Usus besar → Anus','Mulut → Kerongkongan → Usus halus → Lambung → Anus','Mulut → Hati → Lambung → Usus besar → Usus halus'],answer:1,hint:'Mulut → saluran panjang → lambung → usus kecil → usus besar.',explain:'Makanan melewati Mulut → Kerongkongan → Lambung → Usus Halus → Usus Besar → Rektum & Anus.',compare:'Hati, empedu, dan pankreas adalah organ bantu yang tidak dilewati makanan.',gameLink:'Rute 3 Zona mengikuti urutan perjalanan makanan ini!'},
+        {topic:'Asam HCl',q:'Asam klorida (HCl) di dalam lambung memiliki fungsi penting untuk...',options:['Menyerap air dan garam mineral','Membunuh kuman yang masuk bersama makanan dan mengasamkan lambung','Mengubah lemak menjadi glukosa','Membentuk feses sebelum dikeluarkan'],answer:1,hint:'HCl bersifat sangat asam untuk pertahanan terhadap bakteri.',explain:'HCl membasmi kuman berbahaya yang terbawa makanan sekaligus mengaktifkan enzim pepsin dalam suasana asam.',compare:'Menyerap air dan membentuk feses adalah tugas usus besar.',gameLink:'Di Zona 2, pakai Skill HCl untuk menghancurkan perisai kuman!'},
+        {topic:'Enzim Pepsin',q:'Enzim yang bekerja di lambung untuk membantu memecah protein menjadi bagian lebih kecil adalah...',options:['Amilase','Lipase','Pepsin','Empedu'],answer:2,hint:'Huruf depannya "P", sama seperti "Protein".',explain:'Enzim pepsin di lambung menguraikan protein kompleks menjadi pepton/peptida pendek.',compare:'Amilase untuk karbohidrat, Lipase untuk lemak, Empedu pengemulsi lemak.',gameLink:'Di Zona 2, senjatamu berubah menjadi Pepsin + HCl!'},
+        {topic:'Hati & Empedu',q:'Organ bantu pencernaan yang menghasilkan cairan empedu untuk membantu memecah gumpalan lemak adalah...',options:['Pankreas','Hati','Lambung','Usus besar'],answer:1,hint:'Organ merah kecokelatan di kanan atas rongga perut.',explain:'Hati memproduksi cairan empedu yang lalu disimpan sementara di kantung empedu dan disalurkan ke usus halus.',compare:'Hati memproduksi empedu, Kantung Empedu menyimpannya, Pankreas menghasilkan enzim.',gameLink:'Cairan empedu untuk Skill Zona 3 berasal dari Hati & Kantung Empedu!'},
+        {topic:'Fungsi Empedu',q:'Cairan empedu membantu pencernaan lemak di usus halus dengan cara...',options:['Mengubah lemak menjadi protein','Mengemulsikan lemak menjadi tetesan-tetesan kecil','Menyerap air dari sisa makanan','Mendorong makanan ke kerongkongan'],answer:1,hint:'Empedu bukan enzim, bekerja fisik memecah gumpalan lemak.',explain:'Empedu mengemulsikan gumpalan lemak besar menjadi tetesan kecil agar enzim lipase mudah mencernanya.',compare:'Empedu tidak mengubah lemak jadi protein; pencernaan kimiawinya oleh lipase.',gameLink:'Skill Empedu di Zona 3 mengemulsikan lapisan Lemak Tebal & Boss!'},
+        {topic:'Penyerapan Gizi',q:'Proses penyerapan sebagian besar sari-sari makanan (glukosa, asam amino, vitamin) terjadi di...',options:['Kerongkongan','Lambung','Usus halus','Rektum'],answer:2,hint:'Dinding organ ini punya lipatan dan jonjot usus (vili).',explain:'Usus halus memiliki jonjot usus (vili) yang memperluas penyerapan sari makanan masuk ke aliran darah.',compare:'Lambung mengaduk makanan; rektum hanya menyimpan feses sementara.',gameLink:'Bantalan memantul di Zona 3 terinspirasi dari jonjot usus (vili)!'},
+        {topic:'Enzim Lipase',q:'Enzim lipase berperan membantu memecah zat makanan berupa...',options:['Karbohidrat','Protein','Lemak','Vitamin'],answer:2,hint:'"Lipase" berasal dari kata "Lipid".',explain:'Setelah diemulsikan empedu, enzim lipase menguraikan lemak menjadi asam lemak dan gliserol di usus halus.',compare:'Karbohidrat dicerna amilase, protein oleh pepsin/tripsin, vitamin langsung diserap.',gameLink:'Di Zona 3, pelurumu adalah Lipase + Empedu!'},
+        {topic:'Usus Besar',q:'Fungsi utama usus besar dalam proses pencernaan manusia adalah...',options:['Menghasilkan HCl dan pepsin','Menyerap kembali air dan membentuk feses','Mengunyah makanan secara mekanis','Menghasilkan cairan empedu'],answer:1,hint:'Mengubah sisa makanan berair menjadi lebih padat.',explain:'Usus besar menyerap kembali air dan mineral, dibantu bakteri baik menghasilkan vitamin, lalu membentuk feses.',compare:'Jika gagal menyerap air akibat infeksi, terjadi diare.',gameLink:'Melewati akhir Zona 3 berarti sisa makanan siap dikeluarkan!'},
+        {topic:'Gangguan Sehat',q:'Gangguan sulit buang air besar akibat kurang serat dan kurang minum air putih disebut...',options:['Diare','Maag','Konstipasi (sembelit)','Keracunan makanan'],answer:2,hint:'Kebalikan dari diare: feses menjadi keras.',explain:'Konstipasi terjadi saat terlalu banyak air terserap di usus besar. Sayur, buah berserat, dan air putih mencegahnya.',compare:'Diare adalah BAB encer, Maag nyeri lambung, Keracunan akibat makanan tercemar.',gameLink:'Pola makan sehat menjaga sistem pencernaan tetap lancar!'}
+      ];
+
+      const W = 1920, H = 1040, GROUND_Y = 852, WORLD_W = 10950;
+      const ZONES = [
+        {id:0,start:0,end:3600,label:'ZONA 1: MULUT & KERONGKONGAN',weaponIcon:'🧪',weaponName:'AMILASE',skillLabel:'GELOMBANG AMILASE',bgTop:'#2a1226',bgMid:'#181830',bgBot:'#0c2334',ribColor:'#8d364d',floorTop:'#ea8696',floorFront:'#99364c',floorDeep:'#561b2a',projColor:'#72f0c1',skillColor:'#69d7ef'},
+        {id:1,start:3600,end:7200,label:'ZONA 2: LAMBUNG BERASAM',weaponIcon:'⚗️',weaponName:'PEPSIN + HCl',skillLabel:'SEMBURAN HCl',bgTop:'#310f20',bgMid:'#211129',bgBot:'#121226',ribColor:'#9e2e49',floorTop:'#f07182',floorFront:'#a62c43',floorDeep:'#5d1425',projColor:'#ff9ca8',skillColor:'#72f0c1'},
+        {id:2,start:7200,end:10950,label:'ZONA 3: USUS HALUS & BESAR',weaponIcon:'💧',weaponName:'LIPASE + EMPEDU',skillLabel:'EMULSI EMPEDU',bgTop:'#2c1718',bgMid:'#1c1d2c',bgBot:'#0d2633',ribColor:'#8f4c3f',floorTop:'#efa07d',floorFront:'#a8513e',floorDeep:'#61281f',projColor:'#ffb86b',skillColor:'#54e890'}
+      ];
+      let rafId = null, lastTime = 0, gameState = 'idle', state = null;
+      const input = { left:false, right:false };
+
+      function createInitialState() {
+        const platforms = [
+          {x:420,y:695,baseY:695,w:280,h:32,moveAmp:0,phase:0},{x:860,y:590,baseY:590,w:280,h:32,moveAmp:50,phase:.4},{x:1380,y:680,baseY:680,w:290,h:32,moveAmp:0,phase:0},{x:1960,y:585,baseY:585,w:270,h:32,moveAmp:55,phase:1.5},{x:2540,y:685,baseY:685,w:280,h:32,moveAmp:0,phase:0},{x:2930,y:660,baseY:660,w:240,h:30,moveAmp:0,phase:0},{x:3300,y:660,baseY:660,w:240,h:30,moveAmp:0,phase:0},
+          {x:3920,y:685,baseY:685,w:280,h:32,moveAmp:0,phase:0},{x:4250,y:615,baseY:615,w:320,h:32,moveAmp:0,phase:0},{x:4950,y:675,baseY:675,w:290,h:32,moveAmp:40,phase:.9},{x:5530,y:615,baseY:615,w:330,h:32,moveAmp:0,phase:0},{x:6160,y:685,baseY:685,w:270,h:32,moveAmp:0,phase:0},{x:6520,y:650,baseY:650,w:230,h:30,moveAmp:0,phase:0},{x:6900,y:650,baseY:650,w:230,h:30,moveAmp:0,phase:0},
+          {x:7580,y:680,baseY:680,w:280,h:32,moveAmp:0,phase:0},{x:8040,y:560,baseY:560,w:280,h:32,moveAmp:45,phase:.2},{x:8620,y:670,baseY:670,w:280,h:32,moveAmp:0,phase:0},{x:9160,y:560,baseY:560,w:280,h:32,moveAmp:0,phase:0},{x:9660,y:670,baseY:670,w:260,h:32,moveAmp:0,phase:0}
+        ];
+        const acidPools=[{x:4290,w:240},{x:5570,w:250}], windZones=[{x:1680,w:260,dir:1},{x:2260,w:260,dir:1}], mucusZones=[{x:8020,w:260},{x:9100,w:260}];
+        const bouncePads=[{x:7900,y:GROUND_Y-22,w:96,h:22},{x:8960,y:GROUND_Y-22,w:96,h:22},{x:9970,y:GROUND_Y-22,w:96,h:22},{x:10500,y:GROUND_Y-22,w:96,h:22}];
+        const acidDrips=[{x:4740,y:120,vy:0,timer:1.5,interval:3.6,active:false},{x:5340,y:120,vy:0,timer:2.5,interval:3.6,active:false},{x:6010,y:120,vy:0,timer:1.0,interval:3.5,active:false}];
+        const checkpoints=[620,1220,1840,2460,4140,4820,5440,6100,7750,8400,9040,9640].map(function(cx,i){return{id:i,x:cx,y:GROUND_Y-140,triggered:false,answered:false};});
+        const enemies=[
+          {x:780,type:'starch',zone:0,hp:2,label:'Pati'},{x:1140,type:'germ',zone:0,hp:2,label:'Kuman'},{x:1580,type:'starch',zone:0,hp:2,label:'Bolus'},{x:2120,type:'germ',zone:0,hp:2,label:'Kuman',shooter:true},{x:2700,type:'starch',zone:0,hp:3,label:'Pati Padat'},
+          {x:4060,type:'protein',zone:1,hp:2,label:'Protein'},{x:4720,type:'shieldGerm',zone:1,hp:3,shielded:true,label:'Kuman Perisai',shooter:true},{x:5280,type:'protein',zone:1,hp:3,label:'Protein'},{x:5960,type:'shieldGerm',zone:1,hp:3,shielded:true,label:'Kuman Perisai'},{x:6320,type:'germ',zone:1,hp:2,label:'Bakteri',shooter:true},
+          {x:7620,type:'fat',zone:2,hp:3,armored:true,label:'Lemak Tebal'},{x:8220,type:'germ',zone:2,hp:2,label:'Patogen',shooter:true},{x:8740,type:'fat',zone:2,hp:3,armored:true,label:'Lemak Tebal'},{x:9380,type:'germ',zone:2,hp:3,label:'Patogen'},{x:9780,type:'fat',zone:2,hp:3,armored:true,label:'Lemak Jenuh'}
+        ].map(function(ec,idx){
+          const sz=ec.type==='fat'?80:66;
+          return {id:idx,x:ec.x,y:GROUND_Y-sz,baseX:ec.x,w:sz,h:sz,vx:(idx%2===0?1:-1)*(95+ec.zone*14),vy:0,range:155,hp:ec.hp,maxHp:ec.hp,type:ec.type,zone:ec.zone,label:ec.label,shielded:!!ec.shielded,armored:!!ec.armored,shooter:!!ec.shooter,shootCd:2.6+(idx%3)*.6,hitFlash:0,dead:false};
+        });
+        const bosses=[
+          {id:0,zone:0,name:'BOSS 1: RAJA BOLUS PATI',triggerX:2920,lockX:3560,x:3320,y:GROUND_Y-144,w:144,h:144,vx:-115,vy:0,hp:14,maxHp:14,active:false,defeated:false,attackCd:2.6,jumpCd:3.4,hitFlash:0,shielded:false,armored:false,vulnerableTimer:0},
+          {id:1,zone:1,name:'BOSS 2: SUPER BAKTERI LAMBUNG',triggerX:6500,lockX:7160,x:6900,y:GROUND_Y-150,w:150,h:150,vx:-130,vy:0,hp:18,maxHp:18,active:false,defeated:false,attackCd:2.5,jumpCd:3.5,hitFlash:0,shielded:true,armored:false,vulnerableTimer:0},
+          {id:2,zone:2,name:'BOSS 3: MONSTER LEMAK JENUH',triggerX:9940,lockX:10620,x:10360,y:GROUND_Y-160,w:160,h:160,vx:-145,vy:0,hp:22,maxHp:22,active:false,defeated:false,attackCd:2.4,jumpCd:3.2,hitFlash:0,shielded:false,armored:true,vulnerableTimer:0}
+        ];
+        const collectibles=[];
+        for(let x=340;x<WORLD_W-450;x+=250){
+          const op=platforms.find(function(p){return x>=p.x+25&&x<=p.x+p.w-25;});
+          const ia=acidPools.some(function(a){return x>a.x-20&&x<a.x+a.w+20;});
+          const cy=op?op.baseY-56:(ia?GROUND_Y-240:GROUND_Y-78-((x%500===0)?85:0));
+          const ih=(x===1590||x===3590||x===5090||x===7090||x===8840);
+          collectibles.push({x:x,y:cy,r:22,kind:ih?'heart':'energy',taken:false,bob:Math.random()*Math.PI*2});
+        }
+        return {score:0,lives:5,maxLives:6,combo:0,maxCombo:0,comboTimer:0,overdriveTimer:0,quizSolved:0,quizCorrect:0,missedTopics:[],time:0,cameraX:0,shakeTime:0,shakeMag:0,finishX:WORLD_W-220,player:{x:150,y:GROUND_Y-96,w:64,h:92,vx:0,vy:0,facing:1,onGround:true,coyote:0,jumpsLeft:2,invuln:0,attackCd:0,skillCd:0,skillMaxCd:2.5,dashCd:0,dashTime:0,dashDir:1,anim:0,ghosts:[]},platforms:platforms,acidPools:acidPools,windZones:windZones,mucusZones:mucusZones,bouncePads:bouncePads,acidDrips:acidDrips,checkpoints:checkpoints,enemies:enemies,bosses:bosses,collectibles:collectibles,projectiles:[],enemyProjectiles:[],particles:[],floatingTexts:[],skillWave:null,activeQuestionIdx:-1};
+      }
+
+      function getZoneIndex(x){return x<3600?0:(x<7200?1:2);}
+      function addShake(m,d){if(state){state.shakeMag=Math.max(state.shakeMag,m);state.shakeTime=Math.max(state.shakeTime,d);}}
+      function updateHUD(){
+        if(!state)return; const z=ZONES[getZoneIndex(state.player.x)], pct=Math.max(0,Math.min(100,Math.round((state.player.x/state.finishX)*100)));
+        if($('scoreValue'))$('scoreValue').textContent=state.score; if($('lifeValue'))$('lifeValue').textContent=state.lives;
+        if($('zoneLabel'))$('zoneLabel').textContent=z.label; if($('progressValue'))$('progressValue').textContent=pct+'%';
+        if($('progressBar'))$('progressBar').style.width=pct+'%'; if($('weaponIcon'))$('weaponIcon').textContent=z.weaponIcon;
+        if($('weaponName'))$('weaponName').textContent=state.overdriveTimer>0?z.weaponName+' ★OD':z.weaponName;
+        if($('quizValue'))$('quizValue').textContent=state.quizSolved+'/12';
+      }
+      function spawnParticles(x,y,col,n,sp){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(.3+Math.random()*.9)*(sp||260);state.particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-70,life:.4+Math.random()*.4,maxLife:.8,r:4+Math.random()*7,color:col});}}
+      function addFloatingText(x,y,txt,col){state.floatingTexts.push({x:x,y:y,text:txt,color:col||'#72f0c1',life:1.15});}
+
+      function triggerJump(){
+        if(gameState!=='playing'||!state)return; const p=state.player;
+        if(p.onGround||p.coyote>0||p.jumpsLeft>0){
+          const dbl=!p.onGround&&p.coyote<=0;
+          p.vy=dbl?-830:-890; p.onGround=false; p.coyote=0; p.jumpsLeft=dbl?0:1;
+          if(dbl){SFX.doubleJump();spawnParticles(p.x+p.w/2,p.y+p.h,'#69d7ef',12,220);}else{SFX.jump();spawnParticles(p.x+p.w/2,p.y+p.h,'#72f0c1',7,150);}
+        }
+      }
+      function triggerDash(){
+        if(gameState!=='playing'||!state)return; const p=state.player; if(p.dashCd>0||p.dashTime>0)return;
+        p.dashTime=.2;p.dashCd=.85;p.dashDir=p.facing;p.invuln=Math.max(p.invuln,.3);p.vy=Math.min(p.vy,0);SFX.dash();addShake(3,.08);spawnParticles(p.x+p.w/2,p.y+p.h/2,'#69d7ef',14,240);
+      }
+      function triggerAttack(){
+        if(gameState!=='playing'||!state)return; const p=state.player; if(p.attackCd>0)return;
+        const od=state.overdriveTimer>0,z=ZONES[getZoneIndex(p.x)]; p.attackCd=od?.11:.18; SFX.shoot();
+        state.projectiles.push({x:p.x+(p.facing>0?p.w+4:-18),y:p.y+p.h*.44,vx:p.facing*(od?1220:1080),vy:0,r:od?26:22,damage:od?2:1,pierce:od,color:od?'#ffe074':z.projColor,life:1.2});
+        spawnParticles(p.x+p.w*.5+p.facing*28,p.y+p.h*.45,od?'#ffe074':z.projColor,5,160);
+      }
+      function triggerSkill(){
+        if(gameState!=='playing'||!state)return; const p=state.player;
+        if(p.skillCd>0){addFloatingText(p.x+p.w/2,p.y-16,'TUNGGU '+p.skillCd.toFixed(1)+'s','#ffb86b');return;}
+        p.skillCd=p.skillMaxCd; const z=ZONES[getZoneIndex(p.x)],cx=p.x+p.w/2,cy=p.y+p.h/2;
+        SFX.skill();addShake(10,.24);state.skillWave={x:cx,y:cy,r:36,color:z.skillColor,life:.48};
+        addFloatingText(cx,p.y-34,z.skillLabel+'!',z.skillColor);spawnParticles(cx,cy,z.skillColor,30,480);
+        state.enemies.forEach(function(en){if(!en.dead&&Math.hypot(en.x+en.w/2-cx,en.y+en.h/2-cy)<=460)damageEnemy(en,4,true);});
+        state.bosses.forEach(function(b){if(b.active&&!b.defeated&&Math.hypot(b.x+b.w/2-cx,b.y+b.h/2-cy)<=520)damageBoss(b,5,true);});
+      }
+      function addCombo(pts){state.combo+=1;state.comboTimer=4.5;if(state.combo>state.maxCombo)state.maxCombo=state.combo;return Math.round(pts*Math.min(5,1+Math.floor(state.combo/2)*.5));}
+      function damageEnemy(en,dmg,sk){
+        if(en.dead)return; const cx=en.x+en.w/2,cy=en.y+en.h/2;
+        if(en.armored&&!sk){dmg=.5;addFloatingText(cx,en.y-16,'TIP: PAKAI SKILL EMPEDU','#ffb86b');}
+        else if(en.shielded&&!sk){dmg=.7;addFloatingText(cx,en.y-16,'TIP: PAKAI SKILL HCl','#69d7ef');}
+        if(sk&&en.armored){en.armored=false;en.label='Lemak Teremulsi';addFloatingText(cx,en.y-24,'EMULSI EMPEDU!','#54e890');}
+        if(sk&&en.shielded){en.shielded=false;en.label='Kuman Lemah';addFloatingText(cx,en.y-24,'PERISAI PECAH!','#72f0c1');}
+        en.hp-=dmg;en.hitFlash=.16;SFX.hit();spawnParticles(cx,cy,sk?'#72f0c1':'#ffb86b',9,220);
+        if(en.hp<=0){en.dead=true;const g=addCombo(sk?55:40);state.score+=g;addShake(3,.1);addFloatingText(cx,en.y-12,'+'+g+(state.combo>=2?' (x'+state.combo+')':''),'#72f0c1');spawnParticles(cx,cy,'#72f0c1',18,320);updateHUD();}
+      }
+      function damageBoss(b,dmg,sk){
+        if(b.defeated)return; const cx=b.x+b.w/2,cy=b.y+b.h/2;
+        if(b.armored&&b.vulnerableTimer<=0&&!sk){dmg=.55;addFloatingText(cx,b.y-20,'PAKAI SKILL EMPEDU AGAR CEPAT!','#ffb86b');}
+        else if(b.shielded&&b.vulnerableTimer<=0&&!sk){dmg=.65;addFloatingText(cx,b.y-20,'PECAHKAN PERISAI DENGAN HCl!','#69d7ef');}
+        if(sk&&(b.armored||b.shielded)){b.vulnerableTimer=10;addFloatingText(cx,b.y-36,'PERTAHANAN BOSS TERBUKA (10d)!','#72f0c1');addShake(11,.22);}
+        b.hp-=dmg;b.hitFlash=.16;SFX.bossHit();addShake(5,.11);spawnParticles(cx,cy,sk?'#72f0c1':'#ff9c92',11,250);
+        if(b.hp<=0){b.hp=0;b.defeated=true;b.active=false;const rw=300+b.zone*120;state.score+=rw;SFX.bossWin();addShake(16,.4);spawnParticles(cx,cy,'#72f0c1',50,520);spawnParticles(cx,cy,'#ffb86b',35,460);addFloatingText(cx,b.y-30,'BOSS KALAH! +'+rw+' ENERGI','#ffe074');state.lives=Math.min(state.maxLives,state.lives+2);addFloatingText(cx,b.y+10,'+2 NYAWA BONUS!','#ff96a3');updateHUD();}
+      }
+      function hurtPlayer(amt,msg){
+        const p=state.player;if(p.invuln>0)return;
+        state.lives-=amt;state.combo=0;p.invuln=2;p.vy=-480;p.vx=-p.facing*260;SFX.hurt();addShake(9,.22);
+        addFloatingText(p.x+p.w/2,p.y-24,msg||'-1 NYAWA','#ff8f85');spawnParticles(p.x+p.w/2,p.y+p.h/2,'#ff8f85',16,260);updateHUD();
+        if(state.lives<=0)finishGame(false);
+      }
+
+      function closeQuestionAndResume(){
+        if(!state||gameState!=='question')return; SFX.click(); $('questionOverlay').classList.add('hidden');
+        if(state.activeQuestionIdx>=0&&state.checkpoints[state.activeQuestionIdx])state.checkpoints[state.activeQuestionIdx].answered=true;
+        input.left=false;input.right=false;gameState='playing';lastTime=performance.now();
+      }
+      function openQuestion(cpIdx){
+        gameState='question';input.left=false;input.right=false;state.activeQuestionIdx=cpIdx;
+        const qObj=QUESTIONS[cpIdx%QUESTIONS.length];
+        $('questionCount').textContent='TANTANGAN '+(cpIdx+1)+' DARI 12 • '+qObj.topic.toUpperCase();
+        $('questionText').textContent=qObj.q;
+        $('quizMetaBox').innerHTML='<button type="button" id="quizHintBtn" style="background:#12394b;border:1px solid rgba(105,215,239,0.5);color:#8be5f8;padding:9px 14px;border-radius:8px;font:700 13.5px DM Mono,monospace;cursor:pointer;">💡 Lihat Petunjuk Materi</button><div id="quizHintBody" class="hidden" style="margin-top:10px;padding:12px 14px;background:#0d293a;border-left:4px solid #69d7ef;border-radius:7px;font-size:14.5px;line-height:1.68;color:#e0f4f8;">'+qObj.hint+'</div>';
+        onClk('quizHintBtn',function(){SFX.click();const h=$('quizHintBody').classList.toggle('hidden');$('quizHintBtn').textContent=h?'💡 Lihat Petunjuk Materi':'💡 Sembunyikan Petunjuk';});
+        $('answerFeedback').innerHTML=''; $('continueButton').classList.add('hidden'); $('answerList').innerHTML='';
+        qObj.options.forEach(function(opt,idx){
+          const b=document.createElement('button');b.type='button';b.className='answer-option';b.textContent=String.fromCharCode(65+idx)+'. '+opt;
+          b.addEventListener('click',function(){handleAnswer(idx,qObj);}); $('answerList').appendChild(b);
+        });
+        $('questionOverlay').classList.remove('hidden'); $('questionOverlay').scrollTop=0;
+      }
+      function handleAnswer(sel,qObj){
+        Array.prototype.forEach.call($('answerList').querySelectorAll('.answer-option'),function(b,i){b.disabled=true;if(i===qObj.answer)b.classList.add('correct');else if(i===sel)b.classList.add('wrong');});
+        const ok=sel===qObj.answer; state.quizSolved+=1;
+        if(ok){state.quizCorrect+=1;state.score+=120;state.overdriveTimer=10;state.player.skillCd=0;if(state.lives<5)state.lives+=1;SFX.correct();}
+        else{state.score+=30;state.missedTopics.push(qObj.topic);SFX.wrong();}
+        const hd=ok?'<span style="display:block;color:#72f0c1;font-weight:800;font-size:15.5px;margin-bottom:9px;">✓ Jawaban Kamu Tepat! (+120 Energi &amp; Overdrive Enzim 10 Detik)</span>':'<span style="display:block;color:#ffb86b;font-weight:800;font-size:15.5px;margin-bottom:9px;">✕ Belum Tepat — Jawaban benar: '+String.fromCharCode(65+qObj.answer)+'. '+qObj.options[qObj.answer]+' (+30 Energi Belajar)</span>';
+        $('answerFeedback').innerHTML='<span style="display:block;background:#0b2333;border:1px solid rgba(114,240,193,0.34);border-radius:11px;padding:15px 17px;font-size:14.5px;line-height:1.7;color:#e5f6f8;">'+hd+'<span style="display:block;margin-bottom:8px;"><b style="color:#72f0c1;">📖 Pembahasan:</b> '+qObj.explain+'</span><span style="display:block;margin-bottom:8px;color:#cde4ed;"><b style="color:#69d7ef;">🔍 Biar Tidak Tertukar:</b> '+qObj.compare+'</span><span style="display:block;color:#ffebb8;"><b style="color:#ffb86b;">🎮 Di Dalam Game:</b> '+qObj.gameLink+'</span></span>';
+        updateHUD(); $('continueButton').classList.remove('hidden');
+        setTimeout(function(){try{$('continueButton').scrollIntoView({behavior:'smooth',block:'nearest'});$('continueButton').focus();}catch(e){}},40);
+      }
+      onClk('continueButton', closeQuestionAndResume);
+
+      function finishGame(won){
+        gameState='ended'; if(won)SFX.win(); else SFX.hurt();
+        let rank='C'; if(won){if(state.quizCorrect>=10&&state.score>=1900)rank='S';else if(state.quizCorrect>=8&&state.score>=1300)rank='A';else if(state.quizCorrect>=5)rank='B';}
+        $('resultMedal').textContent=won?(rank==='S'?'🏆':rank==='A'?'🥇':'🥈'):'🧪';
+        $('resultTag').textContent=won?'MISI SELESAI • RANK '+rank:'ENERGI HABIS';
+        $('resultTitle').textContent=won?(rank==='S'?'Legenda Penjelajah Sains!':'Penjelajah Pencernaan Hebat!'):'Yuk Coba Lagi, Penjelajah!';
+        $('resultSub').textContent=won?'Kamu berhasil menaklukkan seluruh perjalanan sistem pencernaan dari Mulut hingga Usus Besar!':'Tips: Gunakan tombol Lompat 2x, Dash, dan Skill Enzim agar lebih mudah melawan musuh.';
+        $('finalScore').textContent=state.score;
+        try{const prev=parseInt(localStorage.getItem('bioquest_best_score')||'0',10);if(state.score>prev)localStorage.setItem('bioquest_best_score',String(state.score));}catch(e){}
+        refreshDashboardStats();
+        const m=Math.floor(state.time/60),s=Math.floor(state.time%60),ts=m+'m '+(s<10?'0':'')+s+'d';
+        const rv=state.missedTopics.length>0?' • Perlu pelajari lagi: '+state.missedTopics.slice(0,3).join(', '):' • Semua konsep kuis dikuasai dengan sangat baik!';
+        $('resultDetail').textContent='Kuis benar: '+state.quizCorrect+'/12 • Max Combo: x'+state.maxCombo+' • Waktu: '+ts+rv;
+        $('resultOverlay').classList.remove('hidden');
+      }
+
+      function togglePause(){
+        if(gameState==='playing'){gameState='paused';$('pauseOverlay').classList.remove('hidden');SFX.click();}
+        else if(gameState==='paused'){gameState='playing';$('pauseOverlay').classList.add('hidden');lastTime=performance.now();SFX.click();}
+      }
+      onClk('pauseButton', togglePause); onClk('resumeButton', togglePause);
+      onClk('restartButton', function(){SFX.click();startGame();}); onClk('playAgainButton', function(){SFX.click();startGame();});
+
+      window.addEventListener('keydown', function(e){
+        if(gameState==='question'){if(e.code==='Enter'&&!$('continueButton').classList.contains('hidden')){e.preventDefault();closeQuestionAndResume();}return;}
+        if(gameState!=='playing'&&gameState!=='paused')return;
+        if(['ArrowLeft','ArrowRight','ArrowUp','Space'].indexOf(e.code)!==-1)e.preventDefault();
+        if(e.code==='ArrowLeft'||e.code==='KeyA')input.left=true;
+        if(e.code==='ArrowRight'||e.code==='KeyD')input.right=true;
+        if((e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')&&!e.repeat)triggerJump();
+        if(e.code==='ShiftLeft'||e.code==='ShiftRight'||e.code==='KeyC')triggerDash();
+        if(e.code==='KeyF'||e.code==='KeyJ')triggerAttack();
+        if(e.code==='KeyE'||e.code==='KeyK')triggerSkill();
+        if(e.code==='Escape'||e.code==='KeyP')togglePause();
+      });
+      window.addEventListener('keyup', function(e){if(e.code==='ArrowLeft'||e.code==='KeyA')input.left=false;if(e.code==='ArrowRight'||e.code==='KeyD')input.right=false;});
+      if(canvas){canvas.addEventListener('mousedown',function(e){if(gameState==='playing'){if(e.button===2)triggerDash();else triggerAttack();}});canvas.addEventListener('contextmenu',function(e){e.preventDefault();});}
+
+      document.querySelectorAll('.touch-controls button').forEach(function(btn){
+        const k=btn.getAttribute('data-key');let ht=null;
+        const dn=function(e){e.preventDefault();btn.classList.add('is-pressed');try{btn.setPointerCapture(e.pointerId);}catch(er){}if(k==='left')input.left=true;else if(k==='right')input.right=true;else if(k==='jump')triggerJump();else if(k==='attack'){triggerAttack();if(!ht)ht=setInterval(function(){if(gameState==='playing')triggerAttack();},180);}else if(k==='skill')triggerSkill();else if(k==='dash')triggerDash();};
+        const up=function(e){if(e)e.preventDefault();btn.classList.remove('is-pressed');if(k==='left')input.left=false;else if(k==='right')input.right=false;if(ht){clearInterval(ht);ht=null;}};
+        btn.addEventListener('pointerdown',dn);btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);btn.addEventListener('lostpointercapture',up);btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+      });
+
+      function update(dt){
+        if(gameState!=='playing'||!state)return; state.time+=dt;
+        if(state.shakeTime>0){state.shakeTime-=dt;if(state.shakeTime<=0)state.shakeMag=0;}
+        if(state.comboTimer>0){state.comboTimer-=dt;if(state.comboTimer<=0)state.combo=0;}
+        if(state.overdriveTimer>0)state.overdriveTimer=Math.max(0,state.overdriveTimer-dt);
+        const p=state.player;if(p.invuln>0)p.invuln-=dt;if(p.attackCd>0)p.attackCd-=dt;if(p.skillCd>0)p.skillCd=Math.max(0,p.skillCd-dt);if(p.dashCd>0)p.dashCd=Math.max(0,p.dashCd-dt);
+        if(p.coyote>0)p.coyote=Math.max(0,p.coyote-dt);
+        state.platforms.forEach(function(pl){if(pl.moveAmp>0)pl.y=pl.baseY+Math.sin(state.time*1.8+pl.phase)*pl.moveAmp;});
+        const inMuc=p.onGround&&state.mucusZones.some(function(m){return p.x+p.w/2>m.x&&p.x+p.w/2<m.x+m.w;});
+        if(p.dashTime>0){p.dashTime-=dt;p.vx=p.dashDir*1160;p.vy=0;p.ghosts.push({x:p.x,y:p.y,facing:p.facing,life:.22});}
+        else{
+          const sp=inMuc?310:500;
+          if(input.left&&!input.right){p.vx=-sp;p.facing=-1;p.anim+=dt*11;}
+          else if(input.right&&!input.left){p.vx=sp;p.facing=1;p.anim+=dt*11;}
+          else{p.vx*=.72;if(Math.abs(p.vx)<8)p.vx=0;}
+          state.windZones.forEach(function(w){if(p.x+p.w/2>w.x&&p.x+p.w/2<w.x+w.w)p.vx+=w.dir*95;});
+          p.vy+=2000*dt;
+        }
+        const pb=p.y+p.h;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.x<40)p.x=40;
+        for(let i=0;i<state.bosses.length;i++){const b=state.bosses[i];if(!b.defeated&&p.x+p.w>b.lockX)p.x=b.lockX-p.w;}
+        if(p.x>WORLD_W-p.w-40)p.x=WORLD_W-p.w-40;
+        const wasOnGround=p.onGround; p.onGround=false;
+        if(p.vy>=0)for(let i=0;i<state.platforms.length;i++){const pl=state.platforms[i];if(p.x+p.w-10>pl.x&&p.x+10<pl.x+pl.w&&pb<=pl.y+20&&p.y+p.h>=pl.y){p.y=pl.y-p.h;p.vy=0;p.onGround=true;p.coyote=.14;p.jumpsLeft=2;break;}}
+        state.bouncePads.forEach(function(bp){if(p.vy>=0&&p.x+p.w-8>bp.x&&p.x+8<bp.x+bp.w&&p.y+p.h>=bp.y-8&&p.y+p.h<=bp.y+30){p.y=bp.y-p.h;p.vy=-1120;p.onGround=false;p.coyote=0;p.jumpsLeft=1;SFX.bounce();spawnParticles(bp.x+bp.w/2,bp.y,'#72f0c1',12,220);addFloatingText(bp.x+bp.w/2,bp.y-25,'VILI BOUNCE!','#72f0c1');}});
+        if(p.y+p.h>=GROUND_Y){if(state.acidPools.some(function(a){return p.x+p.w/2>a.x+16&&p.x+p.w/2<a.x+a.w-16;})){p.y=GROUND_Y-p.h-4;p.vy=-880;p.onGround=false;p.coyote=0;p.jumpsLeft=1;hurtPlayer(1,'TERKENA ASAM HCl!');}else{p.y=GROUND_Y-p.h;p.vy=0;p.onGround=true;p.coyote=.14;p.jumpsLeft=2;}}
+        if(wasOnGround&&!p.onGround&&p.vy>=0)p.coyote=.14;
+
+        for(let i=p.ghosts.length-1;i>=0;i--){p.ghosts[i].life-=dt;if(p.ghosts[i].life<=0)p.ghosts.splice(i,1);}
+        state.cameraX+=(Math.max(0,Math.min(WORLD_W-W,p.x-W*.34))-state.cameraX)*Math.min(1,dt*8);
+        state.acidDrips.forEach(function(dr){if(!dr.active){dr.timer-=dt;if(dr.timer<=0){dr.active=true;dr.y=120;dr.vy=200;}}else{dr.vy+=640*dt;dr.y+=dr.vy*dt;if(Math.abs(p.x+p.w/2-dr.x)<30&&dr.y>p.y+8&&dr.y<p.y+p.h){hurtPlayer(1,'TETESAN ASAM!');dr.active=false;dr.timer=dr.interval;}else if(dr.y>=GROUND_Y){spawnParticles(dr.x,GROUND_Y,'#72f0c1',7,150);dr.active=false;dr.timer=dr.interval;}}});
+        for(let i=state.projectiles.length-1;i>=0;i--){
+          const pr=state.projectiles[i];pr.x+=pr.vx*dt;pr.life-=dt;let hit=false;
+          for(let j=0;j<state.enemies.length;j++){const en=state.enemies[j];if(!en.dead&&pr.x+pr.r>en.x&&pr.x-pr.r<en.x+en.w&&pr.y+pr.r>en.y&&pr.y-pr.r<en.y+en.h){damageEnemy(en,pr.damage,false);if(!pr.pierce){hit=true;break;}}}
+          if(!hit)for(let b=0;b<state.bosses.length;b++){const bs=state.bosses[b];if(bs.active&&!bs.defeated&&pr.x+pr.r>bs.x&&pr.x-pr.r<bs.x+bs.w&&pr.y+pr.r>bs.y&&pr.y-pr.r<bs.y+bs.h){damageBoss(bs,pr.damage,false);hit=true;break;}}
+          if(hit||pr.life<=0)state.projectiles.splice(i,1);
+        }
+        for(let i=state.enemyProjectiles.length-1;i>=0;i--){const ep=state.enemyProjectiles[i];ep.x+=ep.vx*dt;ep.y+=ep.vy*dt;ep.life-=dt;if(Math.hypot(p.x+p.w/2-ep.x,p.y+p.h/2-ep.y)<ep.r+22){hurtPlayer(1,'KENA RACUN!');state.enemyProjectiles.splice(i,1);continue;}if(ep.life<=0||ep.y>=GROUND_Y)state.enemyProjectiles.splice(i,1);}
+        if(state.skillWave){state.skillWave.r+=1250*dt;state.skillWave.life-=dt;if(state.skillWave.life<=0)state.skillWave=null;}
+        state.enemies.forEach(function(en){
+          if(en.dead)return;if(en.hitFlash>0)en.hitFlash-=dt;const dist=Math.abs((en.x+en.w/2)-(p.x+p.w/2));
+          if(dist<350&&en.type==='germ')en.vx=(p.x<en.x?-1:1)*135;else{if(en.x<en.baseX-en.range){en.x=en.baseX-en.range;en.vx=Math.abs(en.vx);}else if(en.x>en.baseX+en.range){en.x=en.baseX+en.range;en.vx=-Math.abs(en.vx);}}
+          en.vy+=1700*dt;en.x+=en.vx*dt;en.y+=en.vy*dt;if(en.y+en.h>=GROUND_Y){en.y=GROUND_Y-en.h;en.vy=0;}
+          if(en.shooter&&dist<620){en.shootCd-=dt;if(en.shootCd<=0){en.shootCd=3.2;state.enemyProjectiles.push({x:en.x+en.w/2,y:en.y+en.h*.45,vx:(p.x<en.x?-1:1)*340,vy:-25,r:12,color:'#a8ff78',life:2.2});}}
+          if(p.invuln<=0&&p.x+p.w-14>en.x+10&&p.x+14<en.x+en.w-10&&p.y+p.h-8>en.y+8&&p.y+8<en.y+en.h){if(p.vy>120&&pb<=en.y+en.h*.48){p.vy=-660;p.jumpsLeft=1;damageEnemy(en,2,false);}else hurtPlayer(1,'-1 NYAWA');}
+        });
+        state.bosses.forEach(function(b){
+          if(b.defeated)return;if(!b.active&&p.x>=b.triggerX){b.active=true;addFloatingText(b.x+b.w/2,b.y-40,b.name+' MUNCUL!','#ff8f85');addShake(8,.24);}
+          if(!b.active)return;if(b.hitFlash>0)b.hitFlash-=dt;if(b.vulnerableTimer>0)b.vulnerableTimer-=dt;
+          const aL=b.triggerX+35,aR=b.lockX-b.w-25;b.x+=b.vx*dt;if(b.x<aL){b.x=aL;b.vx=Math.abs(b.vx);}if(b.x>aR){b.x=aR;b.vx=-Math.abs(b.vx);}
+          b.jumpCd-=dt;if(b.jumpCd<=0&&b.y+b.h>=GROUND_Y-2){b.vy=-760;b.jumpCd=3.4;}b.vy+=1750*dt;b.y+=b.vy*dt;
+          if(b.y+b.h>=GROUND_Y){if(b.vy>450){addShake(6,.14);spawnParticles(b.x+b.w/2,GROUND_Y,'#ffb86b',12,220);}b.y=GROUND_Y-b.h;b.vy=0;}
+          b.attackCd-=dt;if(b.attackCd<=0){b.attackCd=2.6;const d=p.x<b.x?-1:1;[-70,30].forEach(function(vy){state.enemyProjectiles.push({x:b.x+b.w/2,y:b.y+b.h*.45,vx:d*(380+b.zone*35),vy:vy,r:14,color:b.zone===2?'#ffd977':'#ff869a',life:2.4});});}
+          if(p.invuln<=0&&p.x+p.w-14>b.x+14&&p.x+14<b.x+b.w-14&&p.y+p.h-10>b.y+14&&p.y+10<b.y+b.h)hurtPlayer(1,'TERTABRAK BOSS!');
+        });
+        state.collectibles.forEach(function(c){if(!c.taken&&Math.hypot(p.x+p.w/2-c.x,p.y+p.h/2-c.y)<c.r+42){c.taken=true;SFX.coin();if(c.kind==='heart'){state.lives=Math.min(state.maxLives,state.lives+1);addFloatingText(c.x,c.y-20,'+1 NYAWA','#ff96a3');spawnParticles(c.x,c.y,'#ff96a3',14,220);}else{state.score+=15;addFloatingText(c.x,c.y-20,'+15','#ffb86b');spawnParticles(c.x,c.y,'#ffb86b',10,180);}updateHUD();}});
+        for(let i=state.particles.length-1;i>=0;i--){const pt=state.particles[i];pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=450*dt;pt.life-=dt;if(pt.life<=0)state.particles.splice(i,1);}
+        for(let i=state.floatingTexts.length-1;i>=0;i--){const ft=state.floatingTexts[i];ft.y-=58*dt;ft.life-=dt;if(ft.life<=0)state.floatingTexts.splice(i,1);}
+        for(let i=0;i<state.checkpoints.length;i++){const cp=state.checkpoints[i];if(!cp.triggered&&p.x+p.w/2>=cp.x){cp.triggered=true;openQuestion(i);return;}}
+        if(p.x>=state.finishX-40){finishGame(true);return;}
+        updateHUD();
+      }
+
+      function rad(x,y,r,c0,c1,c2){const g=ctx.createRadialGradient(x-r*.25,y-r*.25,2,x,y,r);g.addColorStop(0,c0);g.addColorStop(.55,c1);g.addColorStop(1,c2);return g;}
+      function rr(c,x,y,w,h,r){if(w<0)w=0;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+      function shadow(cx,gy,rx,by){const s=Math.max(.32,1-Math.max(0,gy-by)/520);ctx.save();ctx.fillStyle='rgba(3,10,18,'+(.42*s).toFixed(2)+')';ctx.beginPath();ctx.ellipse(cx,gy-4,rx*s,10*s,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+
+      function render(){
+        if(!ctx||!state)return; const camX=state.cameraX,z=ZONES[getZoneIndex(state.player.x)];
+        ctx.save(); if(state.shakeTime>0)ctx.translate((Math.random()-.5)*state.shakeMag*2,(Math.random()-.5)*state.shakeMag*2);
+        const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,z.bgTop);bg.addColorStop(.55,z.bgMid);bg.addColorStop(1,z.bgBot);ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+        const sp=360,off=(camX*.42)%sp;
+        for(let sx=-sp;sx<W+sp;sx+=sp){const cx=sx-off;ctx.save();ctx.strokeStyle=z.ribColor;ctx.globalAlpha=.28;ctx.lineWidth=42;ctx.beginPath();ctx.ellipse(cx,H*.48,220,470,0,0,Math.PI*2);ctx.stroke();ctx.restore();}
+        for(let b=0;b<16;b++){const bx=((b*320-camX*.25)%(W+200)+(W+200))%(W+200)-100,by=180+((b*145+state.time*28)%580),r=8+(b%4)*5;ctx.fillStyle=rad(bx,by,r,'rgba(114,240,193,0.25)','rgba(114,240,193,0.1)','rgba(114,240,193,0)');ctx.beginPath();ctx.arc(bx,by,r,0,Math.PI*2);ctx.fill();}
+
+        ctx.save();ctx.translate(-camX,0);
+        ZONES.forEach(function(zn){
+          if(zn.end<camX-60||zn.start>camX+W+60)return; const s=Math.max(zn.start,camX-60),e=Math.min(zn.end,camX+W+60);
+          const tg=ctx.createLinearGradient(0,GROUND_Y-36,0,GROUND_Y+14);tg.addColorStop(0,zn.floorFront);tg.addColorStop(1,zn.floorTop);ctx.fillStyle=tg;ctx.fillRect(s,GROUND_Y-34,e-s,46);
+          ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fillRect(s,GROUND_Y+8,e-s,6);
+          const fg=ctx.createLinearGradient(0,GROUND_Y+14,0,H);fg.addColorStop(0,zn.floorFront);fg.addColorStop(1,zn.floorDeep);ctx.fillStyle=fg;ctx.fillRect(s,GROUND_Y+14,e-s,H-GROUND_Y);
+        });
+        state.acidPools.forEach(function(a){if(a.x+a.w>=camX-60&&a.x<=camX+W+60){const g=ctx.createLinearGradient(0,GROUND_Y-34,0,GROUND_Y+26);g.addColorStop(0,'#96ffcf');g.addColorStop(.5,'#35cf8e');g.addColorStop(1,'#0e523a');ctx.fillStyle=g;rr(ctx,a.x,GROUND_Y-24,a.w,46,12);ctx.fill();}});
+        state.windZones.forEach(function(w){if(w.x+w.w>=camX-60&&w.x<=camX+W+60){ctx.save();ctx.fillStyle='rgba(105,215,239,0.08)';ctx.fillRect(w.x,300,w.w,GROUND_Y-300);ctx.strokeStyle='rgba(105,215,239,0.35)';ctx.lineWidth=3;for(let i=0;i<4;i++){const y=380+i*110,sh=((state.time*180*w.dir)%80);ctx.beginPath();ctx.moveTo(w.x+20+sh,y);ctx.lineTo(w.x+w.w-20+sh,y);ctx.stroke();}ctx.restore();}});
+        state.mucusZones.forEach(function(m){if(m.x+m.w>=camX-60&&m.x<=camX+W+60){ctx.fillStyle='rgba(244,212,92,0.55)';rr(ctx,m.x,GROUND_Y-12,m.w,16,8);ctx.fill();}});
+        state.bouncePads.forEach(function(bp){if(bp.x+bp.w>=camX-60&&bp.x<=camX+W+60){ctx.fillStyle='#186357';rr(ctx,bp.x,bp.y+6,bp.w,bp.h,8);ctx.fill();ctx.fillStyle='#72f0c1';rr(ctx,bp.x-4,bp.y-4,bp.w+8,12,6);ctx.fill();}});
+        state.platforms.forEach(function(pl){if(pl.x+pl.w<camX-60||pl.x>camX+W+60)return;const pz=ZONES[getZoneIndex(pl.x)];shadow(pl.x+pl.w/2,GROUND_Y,pl.w*.45,pl.y+pl.h);ctx.fillStyle=pz.floorTop;ctx.beginPath();ctx.moveTo(pl.x+14,pl.y-14);ctx.lineTo(pl.x+pl.w-14,pl.y-14);ctx.lineTo(pl.x+pl.w,pl.y);ctx.lineTo(pl.x,pl.y);ctx.closePath();ctx.fill();ctx.fillStyle=pz.floorFront;rr(ctx,pl.x,pl.y,pl.w,pl.h,8);ctx.fill();ctx.fillStyle='rgba(255,255,255,0.22)';ctx.fillRect(pl.x+4,pl.y,pl.w-8,4);});
+        [0,3600,7200].forEach(function(zx,i){if(zx+600>=camX&&zx-600<=camX+W){ctx.fillStyle='rgba(255,255,255,0.08)';ctx.fillRect(zx,130,12,GROUND_Y-130);ctx.save();ctx.font='800 32px "Space Grotesk",sans-serif';ctx.fillStyle='#8ef7cf';ctx.fillText(ZONES[i].label,zx+32,180);ctx.restore();}});
+        state.bosses.forEach(function(b){if(!b.defeated&&b.lockX>=camX-60&&b.lockX<=camX+W+60){ctx.save();ctx.strokeStyle='#ff7689';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(b.lockX,160);ctx.lineTo(b.lockX,GROUND_Y);ctx.stroke();ctx.restore();}});
+        state.checkpoints.forEach(function(cp,i){if(cp.x<camX-120||cp.x>camX+W+120)return;const pu=Math.sin(state.time*4+i)*7;shadow(cp.x,GROUND_Y,26,cp.y+34+pu);ctx.save();ctx.translate(cp.x,cp.y+pu);ctx.fillStyle=rad(0,0,38,'#fff',cp.answered?'#72f0c1':'#69d7ef','#0b3545');ctx.beginPath();ctx.arc(0,0,36,0,Math.PI*2);ctx.fill();ctx.fillStyle='#07222c';ctx.font='800 28px "Space Grotesk",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(cp.answered?'✓':'?',0,1);ctx.fillStyle='#fff';ctx.font='800 20px "DM Mono",monospace';ctx.fillText('KUIS '+(i+1),0,-54);ctx.restore();});
+        const fx=state.finishX;if(fx>camX-200&&fx<camX+W+200){ctx.save();ctx.translate(fx,GROUND_Y-120);ctx.fillStyle=rad(0,0,120,'rgba(114,240,193,0.95)','rgba(114,240,193,0.35)','rgba(114,240,193,0)');ctx.beginPath();ctx.arc(0,0,120,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#72f0c1';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,0,46,94,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.font='800 24px "DM Mono",monospace';ctx.textAlign='center';ctx.fillText('GARIS AKHIR',0,-118);ctx.restore();}
+        state.collectibles.forEach(function(c){if(c.taken||c.x<camX-60||c.x>camX+W+60)return;const by=c.y+Math.sin(state.time*4+c.bob)*7;shadow(c.x,GROUND_Y,16,by+c.r);ctx.save();ctx.translate(c.x,by);ctx.fillStyle=rad(0,0,c.r,'#fff7e6',c.kind==='heart'?'#ff7689':'#ffb86b',c.kind==='heart'?'#8c1c32':'#965114');ctx.beginPath();ctx.arc(0,0,c.r,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.font='800 20px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.kind==='heart'?'♥':'⚡',0,1);ctx.restore();});
+
+        state.enemies.forEach(function(en){
+          if(en.dead||en.x+en.w<camX-100||en.x>camX+W+100)return; shadow(en.x+en.w/2,GROUND_Y,en.w*.48,en.y+en.h);
+          ctx.save();ctx.translate(en.x+en.w/2,en.y+en.h/2);const fl=en.hitFlash>0,r=en.w*.44;
+          if(en.type==='germ'||en.type==='shieldGerm'){ctx.fillStyle=fl?'#fff':'#85e05c';for(let a=0;a<8;a++){const ag=(a/8)*Math.PI*2+state.time*2.2;ctx.beginPath();ctx.arc(Math.cos(ag)*r,Math.sin(ag)*r,9,0,Math.PI*2);ctx.fill();}ctx.fillStyle=rad(0,0,r,fl?'#fff':'#cbffa8',fl?'#fff':'#65c946','#235e1c');ctx.beginPath();ctx.arc(0,0,r*.9,0,Math.PI*2);ctx.fill();if(en.shielded){ctx.strokeStyle='#69d7ef';ctx.lineWidth=4;ctx.beginPath();ctx.arc(0,0,r+10,0,Math.PI*2);ctx.stroke();}}
+          else if(en.type==='fat'){ctx.fillStyle=rad(0,0,r*1.1,fl?'#fff':'#fff0a8',fl?'#fff':'#f2b83f','#8c580b');ctx.beginPath();ctx.arc(-9,4,r*.62,0,Math.PI*2);ctx.arc(11,2,r*.65,0,Math.PI*2);ctx.arc(0,-10,r*.6,0,Math.PI*2);ctx.fill();if(en.armored){ctx.strokeStyle='#ffdf7e';ctx.lineWidth=5;ctx.setLineDash([10,6]);ctx.beginPath();ctx.arc(0,0,r+10,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}}
+          else{ctx.fillStyle=rad(0,0,r*1.15,fl?'#fff':'#ffd8cf',fl?'#fff':(en.type==='protein'?'#d96484':'#de8b5b'),'#5e232e');rr(ctx,-en.w/2,-en.h/2,en.w,en.h,18);ctx.fill();}
+          ctx.fillStyle='rgba(0,0,0,0.6)';ctx.fillRect(-32,-en.h/2-20,64,8);ctx.fillStyle='#72f0c1';ctx.fillRect(-32,-en.h/2-20,64*Math.max(0,en.hp/en.maxHp),8);
+          ctx.fillStyle='#fff';ctx.font='800 18px "DM Mono",monospace';ctx.textAlign='center';ctx.fillText(en.label.toUpperCase(),0,-en.h/2-28);ctx.restore();
+        });
+
+        state.bosses.forEach(function(b){
+          if(b.defeated||b.x+b.w<camX-200||b.x>camX+W+200)return; shadow(b.x+b.w/2,GROUND_Y,b.w*.52,b.y+b.h);
+          ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h/2);const fl=b.hitFlash>0,r=b.w*.46;
+          if(b.zone===1){ctx.fillStyle=fl?'#fff':'#8bf062';for(let a=0;a<12;a++){const ag=(a/12)*Math.PI*2+state.time*1.8;ctx.beginPath();ctx.arc(Math.cos(ag)*(r+8),Math.sin(ag)*(r+8),14,0,Math.PI*2);ctx.fill();}}
+          ctx.fillStyle=fl?'#fff':(b.zone===0?rad(0,0,r*1.1,'#ffe4c4','#de8b5b','#662b1b'):(b.zone===1?rad(0,0,r*1.1,'#d8ffb8','#59be40','#1d541c'):rad(0,0,r*1.1,'#fff2b0','#ebac34','#7d4a08')));
+          ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#180c10';ctx.beginPath();ctx.arc(-20,-10,9,0,Math.PI*2);ctx.arc(20,-10,9,0,Math.PI*2);ctx.fill();
+          ctx.fillStyle='#ff6b6b';ctx.beginPath();ctx.arc(-20,-10,4,0,Math.PI*2);ctx.arc(20,-10,4,0,Math.PI*2);ctx.fill();
+          if((b.shielded||b.armored)&&b.vulnerableTimer<=0){ctx.strokeStyle=b.armored?'#ffe074':'#69d7ef';ctx.lineWidth=7;ctx.setLineDash([14,8]);ctx.beginPath();ctx.arc(0,0,r+16,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);}
+          ctx.restore();
+        });
+
+        state.acidDrips.forEach(function(dr){
+          if(dr.x<camX-60||dr.x>camX+W+60)return;
+          if(!dr.active&&dr.timer<1.1){ctx.save();ctx.strokeStyle='rgba(114,240,193,0.5)';ctx.setLineDash([8,8]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(dr.x,120);ctx.lineTo(dr.x,GROUND_Y);ctx.stroke();ctx.restore();}
+          if(dr.active){ctx.fillStyle=rad(dr.x,dr.y,18,'#eafff5','#72f0c1','#1c805c');ctx.beginPath();ctx.arc(dr.x,dr.y,16,0,Math.PI*2);ctx.fill();}
+        });
+        if(state.skillWave){const sw=state.skillWave;ctx.save();ctx.beginPath();ctx.arc(sw.x,sw.y,sw.r,0,Math.PI*2);ctx.strokeStyle=sw.color;ctx.lineWidth=14;ctx.globalAlpha=Math.max(0,sw.life/.48);ctx.stroke();ctx.restore();}
+        state.projectiles.forEach(function(pr){ctx.fillStyle=rad(pr.x,pr.y,pr.r,'#fff',pr.color,'rgba(8,30,42,0.7)');ctx.beginPath();ctx.arc(pr.x,pr.y,pr.r,0,Math.PI*2);ctx.fill();});
+        state.enemyProjectiles.forEach(function(ep){ctx.fillStyle=rad(ep.x,ep.y,ep.r,'#fff',ep.color,'#4b1322');ctx.beginPath();ctx.arc(ep.x,ep.y,ep.r,0,Math.PI*2);ctx.fill();});
+
+        const p=state.player; shadow(p.x+p.w/2,GROUND_Y,32,p.y+p.h);
+        function drawP(x,y,fc,gh){const sw=p.onGround?Math.sin(p.anim)*8:6;ctx.save();ctx.translate(x+p.w/2,y+p.h/2);ctx.scale(fc,1);ctx.fillStyle=gh?'#69d7ef':'#0f3245';rr(ctx,-16+sw,p.h/2-20,14,18,6);ctx.fill();rr(ctx,4-sw,p.h/2-20,14,18,6);ctx.fill();ctx.fillStyle=gh?'#69d7ef':'#57d6aa';rr(ctx,-22,-16,44,46,15);ctx.fill();ctx.fillStyle=rad(0,-28,24,'#fff',gh?'#9eeeff':'#d2f5f2','#588c99');ctx.beginPath();ctx.arc(0,-28,22,0,Math.PI*2);ctx.fill();ctx.fillStyle='#0c2c3d';rr(ctx,-4,-37,22,18,8);ctx.fill();ctx.fillStyle='#69d7ef';ctx.beginPath();ctx.arc(10,-29,3.8,0,Math.PI*2);ctx.fill();ctx.fillStyle=state.overdriveTimer>0?'#fff08a':'#ffd28c';rr(ctx,14,0,25,13,5);ctx.fill();ctx.restore();}
+        p.ghosts.forEach(function(g){ctx.save();ctx.globalAlpha=g.life*2.2;drawP(g.x,g.y,g.facing,true);ctx.restore();});
+        if(!(p.invuln>0&&Math.floor(state.time*18)%2===0))drawP(p.x,p.y,p.facing,false);
+
+        state.particles.forEach(function(pt){ctx.save();ctx.globalAlpha=Math.max(0,pt.life/pt.maxLife);ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,Math.PI*2);ctx.fill();ctx.restore();});
+        state.floatingTexts.forEach(function(ft){ctx.save();ctx.globalAlpha=Math.max(0,ft.life);ctx.fillStyle=ft.color;ctx.font='800 28px "Space Grotesk",sans-serif';ctx.textAlign='center';ctx.fillText(ft.text,ft.x,ft.y);ctx.restore();});
+        ctx.restore();
+
+        ctx.save();ctx.fillStyle='rgba(7,25,38,0.88)';rr(ctx,W-440,20,416,94,14);ctx.fill();ctx.strokeStyle=p.skillCd<=0?z.skillColor:'rgba(255,255,255,0.28)';ctx.lineWidth=2.5;ctx.stroke();
+        ctx.fillStyle=p.skillCd<=0?z.skillColor:'#b3ccd6';ctx.font='800 20px "DM Mono",monospace';ctx.fillText(p.skillCd<=0?'[E] '+z.skillLabel+' SIAP':'SKILL TUNGGU: '+p.skillCd.toFixed(1)+'s',W-418,54);
+        ctx.fillStyle=p.dashCd<=0?'#8ce4fa':'#9ab5c2';ctx.font='700 17px "DM Mono",monospace';ctx.fillText(p.dashCd<=0?'[SHIFT] DASH SIAP • 2x LOMPAT':'DASH TUNGGU: '+p.dashCd.toFixed(1)+'s',W-418,90);ctx.restore();
+        if(state.combo>=2||state.overdriveTimer>0){ctx.save();ctx.fillStyle='rgba(7,25,38,0.88)';rr(ctx,24,20,320,82,14);ctx.fill();ctx.strokeStyle=state.overdriveTimer>0?'#ffe074':'#72f0c1';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#8ef7cf';ctx.font='800 24px "Space Grotesk",sans-serif';ctx.fillText('COMBO x'+Math.max(1,state.combo),44,54);if(state.overdriveTimer>0){ctx.fillStyle='#ffe074';ctx.font='800 17px "DM Mono",monospace';ctx.fillText('★ OVERDRIVE: '+state.overdriveTimer.toFixed(1)+'s',44,84);}ctx.restore();}
+        const ab=state.bosses.find(function(b){return b.active&&!b.defeated;});
+        if(ab){ctx.save();const bw=700,bx=(W-bw)/2;ctx.fillStyle='rgba(10,16,28,0.9)';rr(ctx,bx-18,18,bw+36,76,14);ctx.fill();ctx.strokeStyle='#ff7689';ctx.lineWidth=2.5;ctx.stroke();ctx.fillStyle='#ffb3be';ctx.font='800 22px "Space Grotesk",sans-serif';ctx.textAlign='center';ctx.fillText(ab.name,W/2,46);ctx.fillStyle='#2d1a24';rr(ctx,bx,60,bw,20,10);ctx.fill();ctx.fillStyle='#ff5e78';rr(ctx,bx,60,bw*Math.max(0,ab.hp/ab.maxHp),20,10);ctx.fill();ctx.restore();}
+        ctx.restore();
+      }
+
+      function loop(now){const dt=Math.min(.05,(now-lastTime)/1000);lastTime=now;if(gameState==='playing')update(dt);render();rafId=requestAnimationFrame(loop);}
+      function stopGameLoop(){gameState='idle';if(rafId){cancelAnimationFrame(rafId);rafId=null;}}
+      function startGame(){if(!canvas||!ctx)return;stopGameLoop();ensureAudio();hideAllOverlays();input.left=false;input.right=false;showScreen('gameScreen');state=createInitialState();gameState='playing';updateHUD();lastTime=performance.now();rafId=requestAnimationFrame(loop);}
+
+      refreshDashboardStats();
+      syncAudioLabels();
+    })();
+  </script>
+</body>
+</html>
